@@ -1,1 +1,1 @@
-{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public /tmp/x; echo ok > public/index.html; cd /tmp/x; npm init -y; npm install --legacy-peer-deps --ignore-scripts eslint@9 typescript typescript-eslint@8 prettier; true", "outputDirectory": "public" }
+{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public /tmp/x; echo ok > public/index.html; cd /tmp/x; npm init -y; npm install --legacy-peer-deps --ignore-scripts ai@6 @ai-sdk/react@3 @supabase/supabase-js zod; true", "outputDirectory": "public" }
