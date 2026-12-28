@@ -1,1 +1,1 @@
-{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public; echo ok > public/index.html; rm -f bun.lock bunfig.toml; (npm install --legacy-peer-deps --ignore-scripts) > /tmp/l 2>&1; true", "outputDirectory": "public" }
+{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public /tmp/x; echo ok > public/index.html; cd /tmp/x; npm init -y; npm install --legacy-peer-deps --ignore-scripts nitro@3.0.260603-beta; true", "outputDirectory": "public" }
