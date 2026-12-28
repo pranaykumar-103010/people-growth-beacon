@@ -1,1 +1,1 @@
-{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public; echo ok > public/index.html; sleep 100", "outputDirectory": "public" }
+{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public; echo ok > public/index.html; npm view react version", "outputDirectory": "public" }
