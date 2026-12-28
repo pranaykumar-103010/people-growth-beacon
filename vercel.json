@@ -1,1 +1,1 @@
-{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public /tmp/x; echo ok > public/index.html; cd /tmp/x; npm init -y; npm install --legacy-peer-deps --ignore-scripts ai@6 @ai-sdk/react@3 @supabase/supabase-js zod; true", "outputDirectory": "public" }
+{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public /tmp/x; echo ok > public/index.html; cd /tmp/x; npm init -y; npm install --legacy-peer-deps --ignore-scripts @lovable.dev/cloud-auth-js; true", "outputDirectory": "public" }
