@@ -1,1 +1,1 @@
-{ "framework": null, "installCommand": "npm install --legacy-peer-deps --include=dev", "buildCommand": "mkdir -p public && echo ok > public/index.html", "outputDirectory": "public" }
+{ "framework": null, "installCommand": "npm install --legacy-peer-deps --include=dev", "buildCommand": "NITRO_PRESET=node-server npm run build && mkdir -p public && echo ok > public/index.html", "outputDirectory": "public" }
