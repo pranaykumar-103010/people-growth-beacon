@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Sparkles, ShieldCheck, AlertTriangle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -7,6 +7,7 @@ import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { isAllowedEmail } from "@/lib/types";
+import appCss from "../styles.css?url";
 
 type Search = { restricted?: string };
 
@@ -14,11 +15,17 @@ export const Route = createFileRoute("/login")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     restricted: typeof s.restricted === "string" ? s.restricted : undefined,
   }),
+  // The app-wide stylesheet stays off the FieldSense page, which brings its own.
+  head: () => ({
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" },
+    ],
+  }),
   component: LoginPage,
 });
 
 function LoginPage() {
-  const navigate = useNavigate();
   const { user, email } = useAuth();
   const { restricted } = Route.useSearch();
   const [blocked, setBlocked] = useState<string | null>(restricted ? "Access Restricted. Please log in using your official FieldAssist or Flick2Know email address." : null);
@@ -32,9 +39,9 @@ function LoginPage() {
         setBlocked("Access Restricted. Please log in using your official FieldAssist or Flick2Know email address.");
       });
     } else {
-      navigate({ to: "/" });
+      window.location.replace("/");
     }
-  }, [user, email, navigate]);
+  }, [user, email]);
 
   const signInGoogle = async () => {
     setBusy(true);

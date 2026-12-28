@@ -365,7 +365,7 @@ function EditableCell({ value, onSave, type = "text" }: { value: string; onSave:
 function AdminPage() {
   const { isAdmin, loading } = useAuth();
   const navigate = useNavigate();
-  useEffect(() => { if (!loading && !isAdmin) navigate({ to: "/" }); }, [isAdmin, loading, navigate]);
+  useEffect(() => { if (!loading && !isAdmin) navigate({ to: "/overview" }); }, [isAdmin, loading, navigate]);
 
   if (loading || !isAdmin) return null;
   return (

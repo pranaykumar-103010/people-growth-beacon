@@ -9,72 +9,39 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LoginRouteImport } from './routes/login'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as ApiChatRouteImport } from './routes/api/chat'
-import { Route as AppWorkforceRouteImport } from './routes/_app/workforce'
-import { Route as AppTalentMatrixRouteImport } from './routes/_app/talent-matrix'
-import { Route as AppRiskMethodologyRouteImport } from './routes/_app/risk-methodology'
-import { Route as AppNewJoinersRouteImport } from './routes/_app/new-joiners'
-import { Route as AppLeadershipPipelineRouteImport } from './routes/_app/leadership-pipeline'
-import { Route as AppHighPerformersRouteImport } from './routes/_app/high-performers'
-import { Route as AppAttritionRouteImport } from './routes/_app/attrition'
-import { Route as AppAdminRouteImport } from './routes/_app/admin'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppActionCenterRouteImport } from './routes/_app/action-center'
+import { Route as AppAdminRouteImport } from './routes/_app/admin'
+import { Route as AppAttritionRouteImport } from './routes/_app/attrition'
+import { Route as AppHighPerformersRouteImport } from './routes/_app/high-performers'
+import { Route as AppLeadershipPipelineRouteImport } from './routes/_app/leadership-pipeline'
+import { Route as AppManagerEffectivenessRouteImport } from './routes/_app/manager-effectiveness'
+import { Route as AppNewJoinersRouteImport } from './routes/_app/new-joiners'
+import { Route as AppOverviewRouteImport } from './routes/_app/overview'
+import { Route as AppRiskMethodologyRouteImport } from './routes/_app/risk-methodology'
+import { Route as AppTalentMatrixRouteImport } from './routes/_app/talent-matrix'
+import { Route as AppWorkforceRouteImport } from './routes/_app/workforce'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppIndexRoute = AppIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppRoute,
-} as any)
-const ApiChatRoute = ApiChatRouteImport.update({
-  id: '/api/chat',
-  path: '/api/chat',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppWorkforceRoute = AppWorkforceRouteImport.update({
-  id: '/workforce',
-  path: '/workforce',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTalentMatrixRoute = AppTalentMatrixRouteImport.update({
-  id: '/talent-matrix',
-  path: '/talent-matrix',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRiskMethodologyRoute = AppRiskMethodologyRouteImport.update({
-  id: '/risk-methodology',
-  path: '/risk-methodology',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppNewJoinersRoute = AppNewJoinersRouteImport.update({
-  id: '/new-joiners',
-  path: '/new-joiners',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppLeadershipPipelineRoute = AppLeadershipPipelineRouteImport.update({
-  id: '/leadership-pipeline',
-  path: '/leadership-pipeline',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppHighPerformersRoute = AppHighPerformersRouteImport.update({
-  id: '/high-performers',
-  path: '/high-performers',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAttritionRoute = AppAttritionRouteImport.update({
-  id: '/attrition',
-  path: '/attrition',
+const AppActionCenterRoute = AppActionCenterRouteImport.update({
+  id: '/action-center',
+  path: '/action-center',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminRoute = AppAdminRouteImport.update({
@@ -82,42 +49,92 @@ const AppAdminRoute = AppAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AppRoute,
 } as any)
-const AppActionCenterRoute = AppActionCenterRouteImport.update({
-  id: '/action-center',
-  path: '/action-center',
+const AppAttritionRoute = AppAttritionRouteImport.update({
+  id: '/attrition',
+  path: '/attrition',
   getParentRoute: () => AppRoute,
+} as any)
+const AppHighPerformersRoute = AppHighPerformersRouteImport.update({
+  id: '/high-performers',
+  path: '/high-performers',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLeadershipPipelineRoute = AppLeadershipPipelineRouteImport.update({
+  id: '/leadership-pipeline',
+  path: '/leadership-pipeline',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppManagerEffectivenessRoute = AppManagerEffectivenessRouteImport.update({
+  id: '/manager-effectiveness',
+  path: '/manager-effectiveness',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNewJoinersRoute = AppNewJoinersRouteImport.update({
+  id: '/new-joiners',
+  path: '/new-joiners',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOverviewRoute = AppOverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRiskMethodologyRoute = AppRiskMethodologyRouteImport.update({
+  id: '/risk-methodology',
+  path: '/risk-methodology',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTalentMatrixRoute = AppTalentMatrixRouteImport.update({
+  id: '/talent-matrix',
+  path: '/talent-matrix',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWorkforceRoute = AppWorkforceRouteImport.update({
+  id: '/workforce',
+  path: '/workforce',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AppIndexRoute
+  '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/action-center': typeof AppActionCenterRoute
   '/admin': typeof AppAdminRoute
   '/attrition': typeof AppAttritionRoute
   '/high-performers': typeof AppHighPerformersRoute
   '/leadership-pipeline': typeof AppLeadershipPipelineRoute
+  '/manager-effectiveness': typeof AppManagerEffectivenessRoute
   '/new-joiners': typeof AppNewJoinersRoute
+  '/overview': typeof AppOverviewRoute
   '/risk-methodology': typeof AppRiskMethodologyRoute
   '/talent-matrix': typeof AppTalentMatrixRoute
   '/workforce': typeof AppWorkforceRoute
   '/api/chat': typeof ApiChatRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/action-center': typeof AppActionCenterRoute
   '/admin': typeof AppAdminRoute
   '/attrition': typeof AppAttritionRoute
   '/high-performers': typeof AppHighPerformersRoute
   '/leadership-pipeline': typeof AppLeadershipPipelineRoute
+  '/manager-effectiveness': typeof AppManagerEffectivenessRoute
   '/new-joiners': typeof AppNewJoinersRoute
+  '/overview': typeof AppOverviewRoute
   '/risk-methodology': typeof AppRiskMethodologyRoute
   '/talent-matrix': typeof AppTalentMatrixRoute
   '/workforce': typeof AppWorkforceRoute
   '/api/chat': typeof ApiChatRoute
-  '/': typeof AppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/action-center': typeof AppActionCenterRoute
@@ -125,12 +142,13 @@ export interface FileRoutesById {
   '/_app/attrition': typeof AppAttritionRoute
   '/_app/high-performers': typeof AppHighPerformersRoute
   '/_app/leadership-pipeline': typeof AppLeadershipPipelineRoute
+  '/_app/manager-effectiveness': typeof AppManagerEffectivenessRoute
   '/_app/new-joiners': typeof AppNewJoinersRoute
+  '/_app/overview': typeof AppOverviewRoute
   '/_app/risk-methodology': typeof AppRiskMethodologyRoute
   '/_app/talent-matrix': typeof AppTalentMatrixRoute
   '/_app/workforce': typeof AppWorkforceRoute
   '/api/chat': typeof ApiChatRoute
-  '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -142,27 +160,32 @@ export interface FileRouteTypes {
     | '/attrition'
     | '/high-performers'
     | '/leadership-pipeline'
+    | '/manager-effectiveness'
     | '/new-joiners'
+    | '/overview'
     | '/risk-methodology'
     | '/talent-matrix'
     | '/workforce'
     | '/api/chat'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/login'
     | '/action-center'
     | '/admin'
     | '/attrition'
     | '/high-performers'
     | '/leadership-pipeline'
+    | '/manager-effectiveness'
     | '/new-joiners'
+    | '/overview'
     | '/risk-methodology'
     | '/talent-matrix'
     | '/workforce'
     | '/api/chat'
-    | '/'
   id:
     | '__root__'
+    | '/'
     | '/_app'
     | '/login'
     | '/_app/action-center'
@@ -170,15 +193,17 @@ export interface FileRouteTypes {
     | '/_app/attrition'
     | '/_app/high-performers'
     | '/_app/leadership-pipeline'
+    | '/_app/manager-effectiveness'
     | '/_app/new-joiners'
+    | '/_app/overview'
     | '/_app/risk-methodology'
     | '/_app/talent-matrix'
     | '/_app/workforce'
     | '/api/chat'
-    | '/_app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
   ApiChatRoute: typeof ApiChatRoute
@@ -186,11 +211,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app': {
@@ -200,67 +225,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/': {
-      id: '/_app/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/api/chat': {
-      id: '/api/chat'
-      path: '/api/chat'
-      fullPath: '/api/chat'
-      preLoaderRoute: typeof ApiChatRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/workforce': {
-      id: '/_app/workforce'
-      path: '/workforce'
-      fullPath: '/workforce'
-      preLoaderRoute: typeof AppWorkforceRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/talent-matrix': {
-      id: '/_app/talent-matrix'
-      path: '/talent-matrix'
-      fullPath: '/talent-matrix'
-      preLoaderRoute: typeof AppTalentMatrixRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/risk-methodology': {
-      id: '/_app/risk-methodology'
-      path: '/risk-methodology'
-      fullPath: '/risk-methodology'
-      preLoaderRoute: typeof AppRiskMethodologyRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/new-joiners': {
-      id: '/_app/new-joiners'
-      path: '/new-joiners'
-      fullPath: '/new-joiners'
-      preLoaderRoute: typeof AppNewJoinersRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/leadership-pipeline': {
-      id: '/_app/leadership-pipeline'
-      path: '/leadership-pipeline'
-      fullPath: '/leadership-pipeline'
-      preLoaderRoute: typeof AppLeadershipPipelineRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/high-performers': {
-      id: '/_app/high-performers'
-      path: '/high-performers'
-      fullPath: '/high-performers'
-      preLoaderRoute: typeof AppHighPerformersRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/attrition': {
-      id: '/_app/attrition'
-      path: '/attrition'
-      fullPath: '/attrition'
-      preLoaderRoute: typeof AppAttritionRouteImport
+    '/_app/action-center': {
+      id: '/_app/action-center'
+      path: '/action-center'
+      fullPath: '/action-center'
+      preLoaderRoute: typeof AppActionCenterRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/admin': {
@@ -270,12 +246,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/action-center': {
-      id: '/_app/action-center'
-      path: '/action-center'
-      fullPath: '/action-center'
-      preLoaderRoute: typeof AppActionCenterRouteImport
+    '/_app/attrition': {
+      id: '/_app/attrition'
+      path: '/attrition'
+      fullPath: '/attrition'
+      preLoaderRoute: typeof AppAttritionRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_app/high-performers': {
+      id: '/_app/high-performers'
+      path: '/high-performers'
+      fullPath: '/high-performers'
+      preLoaderRoute: typeof AppHighPerformersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/leadership-pipeline': {
+      id: '/_app/leadership-pipeline'
+      path: '/leadership-pipeline'
+      fullPath: '/leadership-pipeline'
+      preLoaderRoute: typeof AppLeadershipPipelineRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/manager-effectiveness': {
+      id: '/_app/manager-effectiveness'
+      path: '/manager-effectiveness'
+      fullPath: '/manager-effectiveness'
+      preLoaderRoute: typeof AppManagerEffectivenessRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/new-joiners': {
+      id: '/_app/new-joiners'
+      path: '/new-joiners'
+      fullPath: '/new-joiners'
+      preLoaderRoute: typeof AppNewJoinersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/overview': {
+      id: '/_app/overview'
+      path: '/overview'
+      fullPath: '/overview'
+      preLoaderRoute: typeof AppOverviewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/risk-methodology': {
+      id: '/_app/risk-methodology'
+      path: '/risk-methodology'
+      fullPath: '/risk-methodology'
+      preLoaderRoute: typeof AppRiskMethodologyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/talent-matrix': {
+      id: '/_app/talent-matrix'
+      path: '/talent-matrix'
+      fullPath: '/talent-matrix'
+      preLoaderRoute: typeof AppTalentMatrixRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/workforce': {
+      id: '/_app/workforce'
+      path: '/workforce'
+      fullPath: '/workforce'
+      preLoaderRoute: typeof AppWorkforceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -286,11 +325,12 @@ interface AppRouteChildren {
   AppAttritionRoute: typeof AppAttritionRoute
   AppHighPerformersRoute: typeof AppHighPerformersRoute
   AppLeadershipPipelineRoute: typeof AppLeadershipPipelineRoute
+  AppManagerEffectivenessRoute: typeof AppManagerEffectivenessRoute
   AppNewJoinersRoute: typeof AppNewJoinersRoute
+  AppOverviewRoute: typeof AppOverviewRoute
   AppRiskMethodologyRoute: typeof AppRiskMethodologyRoute
   AppTalentMatrixRoute: typeof AppTalentMatrixRoute
   AppWorkforceRoute: typeof AppWorkforceRoute
-  AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -299,16 +339,18 @@ const AppRouteChildren: AppRouteChildren = {
   AppAttritionRoute: AppAttritionRoute,
   AppHighPerformersRoute: AppHighPerformersRoute,
   AppLeadershipPipelineRoute: AppLeadershipPipelineRoute,
+  AppManagerEffectivenessRoute: AppManagerEffectivenessRoute,
   AppNewJoinersRoute: AppNewJoinersRoute,
+  AppOverviewRoute: AppOverviewRoute,
   AppRiskMethodologyRoute: AppRiskMethodologyRoute,
   AppTalentMatrixRoute: AppTalentMatrixRoute,
   AppWorkforceRoute: AppWorkforceRoute,
-  AppIndexRoute: AppIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
   ApiChatRoute: ApiChatRoute,
