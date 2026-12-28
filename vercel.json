@@ -1,1 +1,1 @@
-{"framework": null, "installCommand": "true", "buildCommand": "mkdir -p public; echo ok > public/index.html; (npm install --legacy-peer-deps --include=dev) > i.log 2>&1; echo $? > i.rc; true", "outputDirectory": "public"}
+{"framework": null, "installCommand": "true", "buildCommand": "mkdir -p public; echo ok > public/index.html; (npm install --legacy-peer-deps --include=dev) > i.log 2>&1; echo $? > i.rc; grep -qx 0 i.rc", "outputDirectory": "public"}
