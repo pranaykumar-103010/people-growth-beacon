@@ -13,7 +13,7 @@ import { GlobalFilterBar } from "@/components/layout/GlobalFilterBar";
 type NavItem = { to: string; label: string; icon: React.ComponentType<{ className?: string }>; adminOnly?: boolean; sub?: boolean };
 
 const NAV: NavItem[] = [
-  { to: "/", label: "Overview", icon: LayoutDashboard },
+  { to: "/overview", label: "Overview", icon: LayoutDashboard },
   { to: "/workforce", label: "Workforce & Org", icon: Users },
   { to: "/talent-matrix", label: "Talent & Performance", icon: Target },
   { to: "/high-performers", label: "High Performers", icon: Trophy, sub: true },
@@ -56,6 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="text-[11px] uppercase tracking-wider text-sidebar-foreground/60">HRBP & CXO Suite</div>
           </div>
         </div>
+        <a href="/" className="px-3 pb-3 text-xs font-medium text-sidebar-foreground/80 hover:underline">← Back to FieldSense</a>
         {nav.map(({ to, label, icon: Icon, sub }) => (
           <Link
             key={to}

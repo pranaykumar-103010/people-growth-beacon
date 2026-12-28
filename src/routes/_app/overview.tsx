@@ -28,7 +28,7 @@ const FY_START = new Date("2026-04-01T00:00:00Z");
 // Keep in sync with the threshold on the High Performers page (src/routes/_app/high-performers.tsx).
 const HIGH_PERFORMER_THRESHOLD = 3.75;
 
-export const Route = createFileRoute("/_app/")({
+export const Route = createFileRoute("/_app/overview")({
   component: Overview,
   head: () => ({
     meta: [

@@ -6,9 +6,17 @@ import { isAllowedEmail } from "@/lib/types";
 import { supabase } from "@/integrations/supabase/client";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ScopeProvider } from "@/lib/scope";
+import appCss from "../styles.css?url";
 
 export const Route = createFileRoute("/_app")({
   ssr: false,
+  // The app-wide stylesheet stays off the FieldSense page, which brings its own.
+  head: () => ({
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" },
+    ],
+  }),
   component: AppLayout,
 });
 
