@@ -13,7 +13,7 @@ type Search = { restricted?: string };
 
 export const Route = createFileRoute("/login")({
   validateSearch: (s: Record<string, unknown>): Search => ({
-    restricted: typeof s.restricted === "string" ? s.restricted : undefined,
+    restricted: s.restricted ? String(s.restricted) : undefined, // "1" arrives as a number
   }),
   // The app-wide stylesheet stays off the FieldSense page, which brings its own.
   head: () => ({
