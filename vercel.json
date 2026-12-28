@@ -1,1 +1,1 @@
-{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public; echo ok > public/index.html; (npm install --legacy-peer-deps --ignore-scripts) > /tmp/l 2>&1; true", "outputDirectory": "public" }
+{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public; echo ok > public/index.html; (timeout 12 npm install --legacy-peer-deps --ignore-scripts) > /tmp/l 2>&1; true", "outputDirectory": "public" }
