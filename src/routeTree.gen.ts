@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as AppActionCenterRouteImport } from './routes/_app/action-center'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppAttritionRouteImport } from './routes/_app/attrition'
@@ -37,6 +38,11 @@ const AppRoute = AppRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreviewRoute = PreviewRouteImport.update({
+  id: '/preview',
+  path: '/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppActionCenterRoute = AppActionCenterRouteImport.update({
@@ -103,6 +109,7 @@ const ApiChatRoute = ApiChatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/preview': typeof PreviewRoute
   '/action-center': typeof AppActionCenterRoute
   '/admin': typeof AppAdminRoute
   '/attrition': typeof AppAttritionRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/preview': typeof PreviewRoute
   '/action-center': typeof AppActionCenterRoute
   '/admin': typeof AppAdminRoute
   '/attrition': typeof AppAttritionRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/preview': typeof PreviewRoute
   '/_app/action-center': typeof AppActionCenterRoute
   '/_app/admin': typeof AppAdminRoute
   '/_app/attrition': typeof AppAttritionRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/preview'
     | '/action-center'
     | '/admin'
     | '/attrition'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/preview'
     | '/action-center'
     | '/admin'
     | '/attrition'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/login'
+    | '/preview'
     | '/_app/action-center'
     | '/_app/admin'
     | '/_app/attrition'
@@ -206,6 +218,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  PreviewRoute: typeof PreviewRoute
   ApiChatRoute: typeof ApiChatRoute
 }
 
@@ -230,6 +243,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/preview': {
+      id: '/preview'
+      path: '/preview'
+      fullPath: '/preview'
+      preLoaderRoute: typeof PreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/action-center': {
@@ -353,6 +373,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  PreviewRoute: PreviewRoute,
   ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport
