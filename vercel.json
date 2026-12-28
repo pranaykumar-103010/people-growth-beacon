@@ -1,1 +1,1 @@
-{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public /tmp/x; echo ok > public/index.html; cd /tmp/x; npm init -y; npm install --legacy-peer-deps --ignore-scripts vite@7.3.5 @vitejs/plugin-react@5 @tailwindcss/vite@4; true", "outputDirectory": "public" }
+{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public /tmp/x; echo ok > public/index.html; cd /tmp/x; npm init -y; npm install --legacy-peer-deps --ignore-scripts lucide-react recharts framer-motion; true", "outputDirectory": "public" }
