@@ -16,8 +16,9 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { EmployeeSheetSync } from "@/components/EmployeeSheetSync";
 import { upsertEmployees, updateEmployeeField } from "@/lib/employees.functions";
-import { slugifyEmail, toCompanyEmail } from "@/lib/types";
+import { slugifyEmail } from "@/lib/types";
 import type { Employee } from "@/lib/types";
 
 export const Route = createFileRoute("/_app/admin")({
@@ -48,7 +49,7 @@ function normalizeEmailMaybe(v: unknown): string | null {
   if (v == null) return null;
   const s = String(v).trim();
   if (!s) return null;
-  if (s.includes("@")) return toCompanyEmail(s);
+  if (s.includes("@")) return s.toLowerCase();
   return slugifyEmail(s);
 }
 
@@ -375,6 +376,8 @@ function AdminPage() {
         <h1 className="font-display text-3xl md:text-4xl">Data ingestion & inline edits</h1>
         <p className="text-muted-foreground text-sm mt-1">Upload by Employee ID to upsert without losing other fields. Edit any cell below to save instantly.</p>
       </header>
+
+      <EmployeeSheetSync />
 
       <Tabs defaultValue="core">
         <TabsList>
