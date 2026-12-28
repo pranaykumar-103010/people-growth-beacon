@@ -1,1 +1,1 @@
-{"framework": null, "installCommand": "(npm install --legacy-peer-deps --include=dev) > /tmp/i.log 2>&1; echo $? > /tmp/i.rc; true", "buildCommand": "mkdir -p public && echo ok > public/index.html && grep -qE \"EINTEGRITY|Invalid|EUSAGE\" /tmp/i.log", "outputDirectory": "public"}
+{"framework": null, "installCommand": "(npm install --legacy-peer-deps --include=dev) > /tmp/i.log 2>&1; echo $? > /tmp/i.rc; true", "buildCommand": "mkdir -p public && echo ok > public/index.html && grep -qiE \"postinstall|command failed|ELIFECYCLE\" /tmp/i.log", "outputDirectory": "public"}
