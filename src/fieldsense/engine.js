@@ -994,7 +994,7 @@ function peopleTable(list, o = {}) {
     { k: "own", h: "Box owner", v: p => esc(ownerOf(p)), f: p => ownerOf(p) },
     { k: "rag", h: "Employee status", v: p => fchip(key, "rag", RAGW[ragOf(p)], ragChip(ragOf(p))), f: p => RAGW[ragOf(p)], s: p => ({ r: 0, a: 1, g: 2 })[ragOf(p)] },
     { k: "fr", h: "Flight risk", v: p => fchip(key, "fr", flight(p), chip(flight(p), toneOfFlight(flight(p)))), f: p => flight(p), s: p => ({ High: 0, Medium: 1, Low: 2, "Not set": 3 })[flight(p)] },
-    { k: "rat", h: "Ratings H2 · annual", v: p => rpills(p), s: p => cur(p) },
+    { k: "rat", h: `Ratings ${CY.prev} · ${CY.now}`, v: p => rpills(p), s: p => cur(p) },
     ...(o.project && list.some(p => p.project) ? [{ k: "proj", h: "High-impact project", v: p => p.project ? `<span class="sm">${esc(p.project)}</span><div class="xs faint">${esc(p.projSrc)}</div>` : `<span class="faint">–</span>` }] : []),
     { k: "why", h: "Why flagged", v: p => whyCell(p) },
   ];
@@ -1082,7 +1082,7 @@ function pageTabCore(k, selId, open) {
 }
 function pageTab() { return pageTabCore(S.view.tab); }
 function pageInsight() { const dr = dashRole(), sc = scoped(["cxo", "mgr", "hrbp"].includes(S.dash) ? S.dash : "hrbp"), R = insightsFor(dr, sc.ppl, sc.bx); const k = ["right", "wrong", "now"].find(kk => R[kk].some(i => i.id === S.ins.id)) || S.cxoTab; S.view = { ...(S.view || {}), tab: k }; return pageTabCore(k, S.ins.id, true); }
-const STATUS_LEGEND = () => `<div class="keyrow"><span><b>Employee status</b> ${chip("Green", "g", true)} on track ${chip("Amber", "a", true)} watch ${chip("Red", "r", true)} act now</span><span><b>Flight risk</b> ${chip("High", "r")} ${chip("Medium", "a")} ${chip("Low", "g")}</span><span><b>Ratings</b> H2 first, then the annual rating</span></div>`;
+const STATUS_LEGEND = () => `<div class="keyrow"><span><b>Employee status</b> ${chip("Green", "g", true)} on track ${chip("Amber", "a", true)} watch ${chip("Red", "r", true)} act now</span><span><b>Flight risk</b> ${chip("High", "r")} ${chip("Medium", "a")} ${chip("Low", "g")}</span><span><b>Ratings</b> ${CY.prev} first, then ${CY.now}</span></div>`;
 function pageList() {
   const v = S.view;
   const body = v.boxes ? boxTable(v.boxes) : v.exits ? exitTable(v.exits) : STATUS_LEGEND() + peopleTable(v.people || [], { key: "list:" + v.title });
