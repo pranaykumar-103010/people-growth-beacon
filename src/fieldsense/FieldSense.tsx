@@ -6,7 +6,7 @@ import { useEmployees } from "@/hooks/use-employees";
 import { useOpenPositions } from "@/hooks/use-open-positions";
 import { supabase } from "@/integrations/supabase/client";
 import { moveEmployeeQuadrant } from "@/lib/employees.functions";
-import { buildFieldSenseData, SEG_TO_QUADRANT, type ActionRow, type NoteRow } from "./adapter";
+import { buildFieldSenseData, SEG_TO_QUADRANT, type ActionRow, type NoteRow, type PrivateRow } from "./adapter";
 import { mountFieldSense, type FieldSenseHooks } from "./engine";
 import logo from "./fieldassist-logo.png";
 
@@ -16,18 +16,20 @@ function useSideData(uid: string | undefined) {
     queryKey: ["fieldsense-side", uid ?? "anon"],
     enabled: !!uid,
     queryFn: async () => {
-      const [dir, scopes, notes, actions] = await Promise.all([
+      const [dir, scopes, notes, actions, priv] = await Promise.all([
         supabase.from("employee_directory").select("email,display_name"),
         supabase.from("hrbp_scopes").select("user_email,department"),
         supabase.from("hrbp_notes").select("employee_id,note,created_at,author_id").order("created_at"),
         supabase.from("hrbp_actions").select("id,title,category,context,manager_email,status").order("created_at", { ascending: false }),
+        supabase.from("employee_private" as never).select("*"),
       ]);
-      [dir, scopes, notes, actions].forEach((r) => { if (r.error) console.error("[FieldSense]", r.error.message); });
+      [dir, scopes, notes, actions, priv].forEach((r) => { if (r.error) console.error("[FieldSense]", r.error.message); });
       return {
         directory: dir.data ?? [],
         scopes: scopes.data ?? [],
         notes: (notes.data ?? []) as NoteRow[],
         actions: (actions.data ?? []) as ActionRow[],
+        priv: (priv.data ?? []) as unknown as PrivateRow[],
       };
     },
   });

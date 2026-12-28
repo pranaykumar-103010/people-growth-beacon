@@ -45,6 +45,17 @@ export type Employee = {
   prev_fy_rating: number | null;
   exit_type: string | null;
   is_critical_role: boolean;
+  // From the HRBP employee sheet; absent until the database update has been run.
+  box_name?: string | null;
+  box_owner_email?: string | null;
+  box_hrbp_email?: string | null;
+  hrbp_email?: string | null;
+  job_status?: string | null;
+  last_working_day?: string | null;
+  resignation_type?: string | null;
+  h1_2026_rating?: number | null;
+  sheet_synced_at?: string | null;
+  unrated_fields?: string[];
 };
 
 export type TenureBand = "<1 yr" | "1–3 yrs" | "3–5 yrs" | "5+ yrs";
@@ -123,7 +134,7 @@ export function slugifyEmail(name: string, domain = "flick2know.com"): string {
   return `${s}@${domain}`;
 }
 
-export const ALLOWED_DOMAINS = ["flick2know.com", "fieldassist.in"] as const;
+export const ALLOWED_DOMAINS = ["fieldassist.com", "flick2know.com", "fieldassist.in"] as const;
 export function isAllowedEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   const d = email.toLowerCase().split("@")[1];
