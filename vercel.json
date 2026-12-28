@@ -1,1 +1,1 @@
-{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public /tmp/x; echo ok > public/index.html; cd /tmp/x; npm init -y; npm install --legacy-peer-deps --ignore-scripts @tanstack/start-plugin-core@1.171.19; true", "outputDirectory": "public" }
+{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public /tmp/x; echo ok > public/index.html; cd /tmp/x; npm init -y; npm install --legacy-peer-deps --ignore-scripts @tanstack/react-router@1.170.17; true", "outputDirectory": "public" }
