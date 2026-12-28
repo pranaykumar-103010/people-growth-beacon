@@ -1,1 +1,1 @@
-{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public; echo ok > public/index.html; mkdir /tmp/x; cd /tmp/x; npm init -y; npm install react; true", "outputDirectory": "public" }
+{ "framework": null, "installCommand": "true", "buildCommand": "mkdir -p public; echo ok > public/index.html; mkdir /tmp/x; cp package*.json .npmrc /tmp/x; cd /tmp/x; npm install --legacy-peer-deps --ignore-scripts > /tmp/l 2>&1; true", "outputDirectory": "public" }
