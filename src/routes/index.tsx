@@ -26,7 +26,12 @@ function Home() {
   useEffect(() => {
     if (loading) return;
     // Full page loads on purpose: this page and the sign-in page use different stylesheets.
-    if (!user) { window.location.replace("/login"); return; }
+    if (!user) {
+      // Set by the small script in __root.tsx when the sign-in service sends back an error.
+      const refused = document.documentElement.dataset.signinRefused === "1";
+      window.location.replace(refused ? "/login?restricted=1" : "/login");
+      return;
+    }
     if (!isAllowedEmail(email)) {
       supabase.auth.signOut().then(() => window.location.replace("/login?restricted=1"));
     }

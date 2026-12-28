@@ -17,7 +17,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { upsertEmployees, updateEmployeeField } from "@/lib/employees.functions";
-import { slugifyEmail } from "@/lib/types";
+import { slugifyEmail, toCompanyEmail } from "@/lib/types";
 import type { Employee } from "@/lib/types";
 
 export const Route = createFileRoute("/_app/admin")({
@@ -48,7 +48,7 @@ function normalizeEmailMaybe(v: unknown): string | null {
   if (v == null) return null;
   const s = String(v).trim();
   if (!s) return null;
-  if (s.includes("@")) return s.toLowerCase();
+  if (s.includes("@")) return toCompanyEmail(s);
   return slugifyEmail(s);
 }
 

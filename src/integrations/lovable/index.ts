@@ -11,13 +11,14 @@ export const lovable = {
       provider: "google" | "apple" | "microsoft" | "lovable",
       opts?: SignInOptions
     ) => {
-      // Map 'lovable' fallback to google if needed, otherwise use provider
-      const targetProvider = provider === "lovable" ? "google" : provider;
+      // Supabase calls Microsoft "azure"; it needs the email scope to return an address.
+      const targetProvider = provider === "microsoft" ? "azure" : provider === "lovable" ? "google" : provider;
 
       const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: targetProvider as "google" | "apple",
+        provider: targetProvider,
         options: {
           redirectTo: opts?.redirect_uri || `${window.location.origin}/`,
+          scopes: targetProvider === "azure" ? "email" : undefined,
           queryParams: opts?.extraParams,
         },
       });

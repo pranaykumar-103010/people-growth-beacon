@@ -118,12 +118,17 @@ export function tenureDays(dateJoined: string): number {
   return Math.floor((Date.now() - new Date(dateJoined).getTime()) / 86400000);
 }
 
-export function slugifyEmail(name: string, domain = "flick2know.com"): string {
+export function slugifyEmail(name: string, domain = "fieldassist.com"): string {
   const s = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "");
   return `${s}@${domain}`;
 }
 
-export const ALLOWED_DOMAINS = ["flick2know.com", "fieldassist.in"] as const;
+export const ALLOWED_DOMAINS = ["fieldassist.com"] as const;
+
+/** Rewrites addresses on the retired company domains (e.g. from older sheets) to @fieldassist.com. */
+export function toCompanyEmail(email: string): string {
+  return email.trim().toLowerCase().replace(/@(flick2know\.com|fieldassist\.in)$/, "@fieldassist.com");
+}
 export function isAllowedEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   const d = email.toLowerCase().split("@")[1];

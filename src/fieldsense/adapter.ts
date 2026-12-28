@@ -9,7 +9,7 @@ const lc = (v: string | null | undefined) => (v ?? "").trim().toLowerCase();
 
 /** HRBP per department. Anything not listed falls back to the hrbp_scopes table. */
 const HRBP_BY_DEPARTMENT: Record<string, string> = {
-  Technology: "pranay.kumar@flick2know.com",
+  Technology: "pranay.kumar@fieldassist.com",
 };
 
 /** Saved 9-box quadrant name <-> FieldSense segment (performance + potential). */

@@ -72,7 +72,7 @@ export const upsertEmployees = createServerFn({ method: "POST" })
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const next: any = { ...prev, ...row };
       if (!next.name) next.name = prev.name ?? row.emp_id;
-      if (!next.manager_email) next.manager_email = prev.manager_email ?? "unassigned@flick2know.com";
+      if (!next.manager_email) next.manager_email = prev.manager_email ?? "unassigned@fieldassist.com";
       if (next.department == null) next.department = "Technology";
       if (next.joining_date == null) next.joining_date = new Date().toISOString().slice(0, 10);
       if (next.active == null) next.active = true;

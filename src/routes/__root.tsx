@@ -39,8 +39,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head><HeadContent /></head>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Runs before the sign-in library, which clears the error from the address. */}
+        <script dangerouslySetInnerHTML={{ __html: `if(/[?#&]error(_code|_description)?=/.test(location.href))document.documentElement.dataset.signinRefused="1"` }} />
+        <HeadContent />
+      </head>
       <body>{children}<Scripts /></body>
     </html>
   );
