@@ -1,14 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { Sparkles, ShieldCheck, AlertTriangle, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useServerFn } from "@tanstack/react-start";
 import { isAllowedEmail } from "@/lib/types";
-import { demoLogin } from "@/lib/demo-login.functions";
 import appCss from "../styles.css?url";
 
 type Search = { restricted?: string };
@@ -27,15 +23,40 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
-const RESTRICTED = "Your account is not linked to a current employee record. Contact your HRBP.";
+const RESTRICTED = "This account can't open the dashboard. Sign in with your @fieldassist.com work account.";
+
+/** Microsoft sends people back here with the reason in the address when sign-in fails. */
+function returnedError(): string | null {
+  if (typeof window === "undefined") return null;
+  const p = new URLSearchParams(window.location.hash.slice(1));
+  const q = new URLSearchParams(window.location.search);
+  const code = p.get("error") ?? q.get("error");
+  if (!code) return null;
+  const detail = p.get("error_description") ?? q.get("error_description") ?? "";
+  console.error("[login]", code, detail);
+  if (/saving new user/i.test(detail)) return RESTRICTED; // the database refuses other addresses
+  if (code === "access_denied") return "Microsoft sign-in was cancelled, or your IT team has not approved it yet.";
+  return "Microsoft sign-in did not go through. Please try again.";
+}
 
 function LoginPage() {
   const { user, email } = useAuth();
   const { restricted } = Route.useSearch();
-  const signIn = useServerFn(demoLogin);
   const [blocked, setBlocked] = useState<string | null>(restricted ? RESTRICTED : null);
   const [busy, setBusy] = useState(false);
-  const [empId, setEmpId] = useState("");
+
+  useEffect(() => {
+    const e = returnedError();
+    if (!e) return;
+    setBlocked(e);
+    window.history.replaceState(null, "", "/login"); // so a refresh doesn't repeat it
+  }, []);
+  // Coming back with the browser's Back button must not leave the button stuck.
+  useEffect(() => {
+    const again = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); };
+    window.addEventListener("pageshow", again);
+    return () => window.removeEventListener("pageshow", again);
+  }, []);
 
   // Opens the dashboard once signed in.
   useEffect(() => {
@@ -44,23 +65,25 @@ function LoginPage() {
     else supabase.auth.signOut().then(() => setBlocked(RESTRICTED));
   }, [user, email]);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const signIn = async () => {
     setBusy(true);
     setBlocked(null);
     try {
-      const r = await signIn({ data: { empId } });
-      if ("refused" in r) setBlocked(r.refused);
-      else {
-        const { error } = await supabase.auth.verifyOtp({ token_hash: r.token, type: "email" });
-        if (!error) return; // stay busy: the effect above opens the dashboard
-        console.error("[login]", error.message);
-        setBlocked("Sign-in did not go through. Please try again.");
-      }
-    } catch {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "azure",
+        options: { scopes: "email", redirectTo: `${window.location.origin}/login`, queryParams: { prompt: "select_account", domain_hint: "fieldassist.com" }, skipBrowserRedirect: true },
+      });
+      if (error || !data.url) throw error ?? new Error("no address returned");
+      // Without this check, a provider that is switched off shows people a page of raw code.
+      const probe = await fetch(new URL("settings", data.url), { headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY } });
+      const settings = (await probe.json()) as { external?: { azure?: boolean } };
+      if (settings.external?.azure === false) { setBlocked("Microsoft sign-in is not switched on yet."); setBusy(false); return; }
+      window.location.assign(data.url); // stay busy while the browser leaves
+    } catch (e) {
+      console.error("[login]", e);
       setBlocked("The sign-in service could not be reached. Check your connection and try again.");
+      setBusy(false);
     }
-    setBusy(false);
   };
 
   return (
@@ -90,7 +113,7 @@ function LoginPage() {
           <div>
             <h2 className="font-display text-2xl">Sign in</h2>
             <p className="text-sm text-muted-foreground mt-1">
-              Enter your employee ID to open the dashboard.
+              Use your @fieldassist.com work account.
             </p>
           </div>
 
@@ -101,17 +124,14 @@ function LoginPage() {
             </div>
           )}
 
-          <form onSubmit={submit} className="space-y-4" noValidate>
-            <div className="space-y-2">
-              <Label htmlFor="emp-id">Employee ID</Label>
-              <Input id="emp-id" autoComplete="username" autoCapitalize="characters" autoFocus placeholder="F2K0000" className="h-11"
-                value={empId} onChange={(e) => setEmpId(e.target.value)} disabled={busy} />
-            </div>
-            <Button type="submit" disabled={busy || !empId.trim()} size="lg" className="w-full gap-2">
-              {busy && <Loader2 className="size-4 animate-spin" />}
-              Sign in
-            </Button>
-          </form>
+          <Button onClick={signIn} disabled={busy} size="lg" className="w-full gap-2">
+            {busy ? <Loader2 className="size-4 animate-spin" /> : (
+              <svg viewBox="0 0 21 21" className="size-4" aria-hidden>
+                <path fill="#f25022" d="M1 1h9v9H1z" /><path fill="#7fba00" d="M11 1h9v9h-9z" /><path fill="#00a4ef" d="M1 11h9v9H1z" /><path fill="#ffb900" d="M11 11h9v9h-9z" />
+              </svg>
+            )}
+            Sign in with Microsoft
+          </Button>
 
           <p className="text-xs text-muted-foreground text-center">
             By signing in you agree to internal HRBP data handling policies.
