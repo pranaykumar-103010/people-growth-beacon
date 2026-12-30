@@ -34,8 +34,8 @@ export function EmployeeSheetSync() {
     if (!parsed) return;
     setBusy(true);
     try {
-      const r = await sync({ data: { people: parsed.people, priv: parsed.priv } });
-      setDone([`Dashboard updated: ${r.inserted} people added, ${r.updated} updated.`,
+      const r = await sync({ data: { people: parsed.people, priv: parsed.priv, logins: parsed.logins } });
+      setDone([`Dashboard updated: ${r.inserted} people added, ${r.updated} updated, ${r.phones} mobile numbers saved for sign-in.`,
         r.notInSheet.length ? `Not in the sheet, left as they were: ${r.notInSheet.join(", ")}.` : "",
         r.problems.length ? `Some linked records were not updated: ${r.problems.join("; ")}.` : ""].filter(Boolean).join(" "));
       setParsed(null);
@@ -60,7 +60,7 @@ export function EmployeeSheetSync() {
         </Button>
         {parsed && (
           <div className="rounded-lg border p-4 space-y-3 text-sm">
-            <p><b>{parsed.file}</b>: {here} current employees and {parsed.people.length - here} who have left. Nothing is saved yet.</p>
+            <p><b>{parsed.file}</b>: {here} current employees and {parsed.people.length - here} who have left. {parsed.logins.length} mobile numbers for sign-in. Nothing is saved yet.</p>
             {parsed.notes.map((n) => (
               <details key={n.title}>
                 <summary className="cursor-pointer">{n.title} · {n.items.length}</summary>
