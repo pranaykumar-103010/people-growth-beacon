@@ -1,11 +1,12 @@
 // Reads the "HRBP- Emp list" workbook (sheets "Emp list" and "Box") into database rows.
 // Anything unclear is left blank and listed for the admin; it is never guessed silently.
+
 export type SheetPerson = {
   emp_id: string; name: string; email: string | null; job_title: string | null; level: string | null;
   department: string; sub_vertical: string | null; joining_date: string; location: string | null;
   manager_email: string; rollup_manager_email: string | null; function_head_email: string | null;
   active: boolean; exit_date: string | null; job_status: string | null; last_working_day: string | null; resignation_type: string | null;
-  box_name: string | null; box_owner_email: string | null; box_hrbp_email: string | null; hrbp_email: string | null;
+  box_name: string | null; box_owner_email: string | null; box_hrbp_email: string | null;
   h1_2026_rating: number | null; is_critical_role: boolean;
 };
 export type SheetPrivate = {
@@ -17,7 +18,7 @@ export type ParsedSheet = { people: SheetPerson[]; priv: SheetPrivate[]; notes: 
 
 type Raw = Record<string, unknown>;
 export const UNASSIGNED = "unassigned@fieldassist.com";
-const REQUIRED = ["Employee Number", "Full Name", "Email", "Date of Joining", "Job Status", "Department", "Reporting To", "Box Name", "HRBP", "H1 2026"];
+const REQUIRED = ["Employee Number", "Full Name", "Email", "Date of Joining", "Job Status", "Department", "Manager", "Box Name", "Box HRBP", "H1 2026"];
 const key = (v: unknown) => String(v ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 const text = (v: unknown): string | null => {
   const s = String(v ?? "").replace(/\u00a0/g, " ").trim();
@@ -34,7 +35,8 @@ const isoDate = (v: unknown): string | null => {
 const tidy = (rows: Raw[]) => rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.replace(/\s+/g, " ").trim(), v])) as Raw);
 
 export function parseEmployeeSheet(empRows: Raw[], boxRows: Raw[], today = new Date()): ParsedSheet {
-  const rows = tidy(empRows).filter((r) => text(r["Employee Number"]) && text(r["Full Name"]));
+  // Older copies call the manager column "Reporting To".
+  const rows = tidy(empRows).filter((r) => text(r["Employee Number"]) && text(r["Full Name"])).map((r): Raw => ("Manager" in r ? r : "Reporting To" in r ? { ...r, Manager: r["Reporting To"] } : r));
   if (!rows.length) throw new Error('No employees found. The workbook needs a sheet called "Emp list".');
   const missing = REQUIRED.filter((c) => !rows.some((r) => c in r));
   if (missing.length) throw new Error(`These columns are missing from "Emp list": ${missing.join(", ")}`);
@@ -94,7 +96,7 @@ export function parseEmployeeSheet(empRows: Raw[], boxRows: Raw[], today = new D
     let x: Raw | null = r;
     while (x) {
       if (x !== r && key(x["Department"]) === "management") return mail(x);
-      const up: Raw | null = find(x["Reporting To"], "reporting manager");
+      const up: Raw | null = find(x["Manager"], "manager");
       if (!up || seen.has(up)) return null;
       seen.add(up); x = up;
     }
@@ -107,15 +109,17 @@ export function parseEmployeeSheet(empRows: Raw[], boxRows: Raw[], today = new D
   list.forEach((r) => {
     const joining = isoDate(r["Date of Joining"]);
     if (!joining) { note("No joining date. Not imported", tag(r)); return; }
-    const mgr = find(r["Reporting To"], "reporting manager");
+    const mgr = find(r["Manager"], "manager");
     const self = mgr === r;
     if (mgr && !self && gone(mgr) && !gone(r)) note("Reports to someone who has left", `${tag(r)} → ${nm(mgr)}`);
     const lwd = isoDate(r["LWD"]);
     if (gone(r) && !lwd) note("Has left, but has no usable last working day. Not counted in exits", tag(r));
     if (!gone(r) && lwd && new Date(lwd) < today) note("Last working day has passed but not marked Relieved. Still counted as current", `${tag(r)}, ${lwd}`);
+    if (!text(r["Job Status"])) note("Job Status is blank. Counted as current", tag(r));
+    if (!gone(r) && !text(r["Box HRBP"])) note("No Box HRBP. No HRBP can see them, only their managers and admins", tag(r));
     const email = mail(r);
     if (!gone(r) && !email) note("Current employee without an email", tag(r));
-    if (!gone(r) && email && !email.endsWith("@fieldassist.com")) note("Email is not @fieldassist.com. This person can't sign in", `${tag(r)}, ${email}`);
+    if (!gone(r) && email && !email.endsWith("@fieldassist.com")) note("Email is not @fieldassist.com", `${tag(r)}, ${email}`);
     const names = (text(r["Box Name"]) ?? "").split(",").map((s) => s.trim()).filter(Boolean);
     // Box names can contain commas themselves, so try the full text first.
     const full = text(r["Box Name"]);
@@ -136,7 +140,8 @@ export function parseEmployeeSheet(empRows: Raw[], boxRows: Raw[], today = new D
       function_head_email: headOf(r),
       active: !gone(r), exit_date: gone(r) ? lwd : null, job_status: text(r["Job Status"]), last_working_day: lwd, resignation_type: text(r["Resignation Type"]),
       box_name: boxName, box_owner_email: box ? (() => { const x = find(box["Box Owner"], "box owner"); return x ? mail(x) : null; })() : null,
-      box_hrbp_email: hrbp(box ? box["Box HRBP"] : r["Box HRBP"]), hrbp_email: hrbp(r["HRBP"]),
+      // Who may open this person as their HRBP. Only "Box HRBP" counts; the "HRBP" column is not used.
+      box_hrbp_email: hrbp(r["Box HRBP"]),
       h1_2026_rating: rated ? rating : null,
       is_critical_role: ["high", "medium", "yes"].includes(crit) || ["yes", "high", "medium"].includes(key(r["Critical Position"])),
     });
@@ -147,6 +152,7 @@ export function parseEmployeeSheet(empRows: Raw[], boxRows: Raw[], today = new D
       leaving_first_thought: text(r["When did you first think about leaving?"]), leaving_trigger: text(r["What triggered this?"]), leaving_could_have_changed: text(r["What could have changed your decision?"]),
     });
   });
+
   return { people, priv, notes: [...log.entries()].map(([title, items]) => ({ title, items })) };
 }
 

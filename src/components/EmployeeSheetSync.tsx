@@ -1,13 +1,14 @@
 import { useRef, useState } from "react";
-import { Loader2, Upload } from "lucide-react";
-import * as XLSX from "xlsx";
+import { Loader2, RefreshCw, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { parseEmployeeSheet, type ParsedSheet } from "@/lib/employee-sheet";
-import { syncEmployeeSheet } from "@/lib/employee-sheet.functions";
+import { supabase } from "@/integrations/supabase/client";
+import type { ParsedSheet } from "@/lib/employee-sheet";
+import { readEmployeeWorkbook } from "@/lib/employee-sheet.read";
+import { syncEmployeeSheet, syncFromOneDrive } from "@/lib/employee-sheet.functions";
 
 /** Upload "HRBP- Emp list.xlsx", check what was found, then update the dashboard. */
 export function EmployeeSheetSync() {
@@ -16,17 +17,28 @@ export function EmployeeSheetSync() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const sync = useServerFn(syncEmployeeSheet);
+  const pull = useServerFn(syncFromOneDrive);
   const qc = useQueryClient();
+  const auto = useQuery({
+    queryKey: ["sheet-sync"],
+    queryFn: async () => {
+      const { data } = await supabase.from("sheet_sync" as never).select("synced_at,checked_at,message,failed").maybeSingle();
+      return data as { synced_at: string | null; checked_at: string | null; message: string | null; failed: boolean } | null;
+    },
+  });
+  const when = (t: string) => new Date(t).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+
+  const pullNow = async () => {
+    setBusy(true); setDone(null);
+    try { setDone((await pull()).message); }
+    catch (e) { toast.error((e as Error).message, { duration: 10000 }); }
+    finally { setBusy(false); qc.invalidateQueries(); }
+  };
 
   const read = async (f: File) => {
     setBusy(true); setDone(null); setParsed(null);
     try {
-      const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: "array" });
-      const rows = (name: string) => {
-        const n = wb.SheetNames.find((x) => x.trim().toLowerCase() === name);
-        return n ? XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets[n], { defval: null }) : [];
-      };
-      setParsed({ ...parseEmployeeSheet(rows("emp list"), rows("box")), file: f.name });
+      setParsed({ ...readEmployeeWorkbook(await f.arrayBuffer()), file: f.name });
     } catch (e) { toast.error((e as Error).message, { duration: 10000 }); }
     finally { setBusy(false); if (file.current) file.current.value = ""; }
   };
@@ -51,13 +63,23 @@ export function EmployeeSheetSync() {
         <div>
           <div className="font-display text-lg">Update from the HRBP employee sheet</div>
           <p className="text-sm text-muted-foreground mt-1">
-            Download HRBP- Emp list.xlsx from SharePoint and choose it here. The sheet replaces the columns it has. Potential, succession and career notes are kept.
+            The dashboard checks HRBP- Emp list.xlsx in OneDrive every 15 minutes. You can also read it now, or upload a copy. The sheet replaces the columns it has. Potential, succession and career notes are kept.
           </p>
         </div>
+        {auto.data?.checked_at && (
+          <p className={auto.data.failed ? "text-sm text-destructive" : "text-sm"}>
+            Last checked {when(auto.data.checked_at)}{auto.data.synced_at ? `, last updated ${when(auto.data.synced_at)}` : ""}. {auto.data.message}
+          </p>
+        )}
         <input ref={file} type="file" accept=".xlsx" className="hidden" aria-label="Employee sheet" onChange={(e) => { const f = e.target.files?.[0]; if (f) read(f); }} />
-        <Button onClick={() => file.current?.click()} disabled={busy} variant={parsed ? "outline" : "default"} className="gap-2">
-          {busy && !parsed ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />} Choose the sheet
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={pullNow} disabled={busy} variant={parsed ? "outline" : "default"} className="gap-2">
+            {busy && !parsed ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} Read from OneDrive now
+          </Button>
+          <Button onClick={() => file.current?.click()} disabled={busy} variant="outline" className="gap-2">
+            <Upload className="size-4" /> Upload a copy
+          </Button>
+        </div>
         {parsed && (
           <div className="rounded-lg border p-4 space-y-3 text-sm">
             <p><b>{parsed.file}</b>: {here} current employees and {parsed.people.length - here} who have left. Nothing is saved yet.</p>
