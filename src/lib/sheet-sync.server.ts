@@ -51,7 +51,7 @@ export async function runSheetSync({ actor, force = false }: { actor: string; fo
     const current = parsed.people.filter((p) => p.active).length;
     if (count && current < count * 0.8) throw new Error(`Stopped: the sheet lists ${current} current employees, but the dashboard has ${count}. If that is right, upload the sheet by hand.`);
 
-    const r = await applyEmployeeSheet(db, SheetData.parse({ people: parsed.people, priv: parsed.priv, logins: parsed.logins }), actor);
+    const r = await applyEmployeeSheet(db, SheetData.parse({ people: parsed.people, priv: parsed.priv }), actor);
     const message = [
       `${r.inserted} people added, ${r.updated} updated.`,
       r.notInSheet.length ? `${r.notInSheet.length} people on the dashboard are not in the sheet and were left as they were.` : "",

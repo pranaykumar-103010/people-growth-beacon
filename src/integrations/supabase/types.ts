@@ -471,7 +471,6 @@ export type Database = {
       }
       compute_talent_fields: { Args: never; Returns: undefined }
       current_user_email: { Args: never; Returns: string }
-      is_my_employee_id: { Args: { _emp_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

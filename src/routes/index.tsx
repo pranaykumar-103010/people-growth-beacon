@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { isAllowedEmail } from "@/lib/types";
 import { supabase } from "@/integrations/supabase/client";
 import { FieldSense } from "@/fieldsense/FieldSense";
 import fieldSenseCss from "../fieldsense/fieldsense.css?url";
@@ -21,15 +22,15 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { user, allowed, loading } = useAuth();
+  const { user, email, loading } = useAuth();
   useEffect(() => {
     if (loading) return;
     // Full page loads on purpose: this page and the sign-in page use different stylesheets.
     if (!user) { window.location.replace("/login"); return; }
-    if (!allowed) {
+    if (!isAllowedEmail(email)) {
       supabase.auth.signOut().then(() => window.location.replace("/login?restricted=1"));
     }
-  }, [user, allowed, loading]);
-  if (loading || !user || !allowed) return null;
+  }, [user, email, loading]);
+  if (loading || !user || !isAllowedEmail(email)) return null;
   return <FieldSense />;
 }

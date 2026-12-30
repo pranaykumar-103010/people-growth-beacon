@@ -52,8 +52,8 @@ function RootComponent() {
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      // Domain wall for email accounts. Mobile sign-ins are matched to an employee in the database.
-      if (session?.user && !session.user.phone && !isAllowedEmail(session.user.email)) {
+      // Domain wall: enforce on every sign-in
+      if (session?.user && !isAllowedEmail(session.user.email)) {
         await supabase.auth.signOut();
         router.navigate({ to: "/login", search: { restricted: "1" } as never });
         return;

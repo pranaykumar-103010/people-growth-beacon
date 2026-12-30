@@ -1,6 +1,5 @@
 // Reads the "HRBP- Emp list" workbook (sheets "Emp list" and "Box") into database rows.
 // Anything unclear is left blank and listed for the admin; it is never guessed silently.
-import { indianMobile } from "./phone";
 
 export type SheetPerson = {
   emp_id: string; name: string; email: string | null; job_title: string | null; level: string | null;
@@ -15,14 +14,11 @@ export type SheetPrivate = {
   action_status: string | null; last_connect: string | null; nj_rating: number | null;
   leaving_first_thought: string | null; leaving_trigger: string | null; leaving_could_have_changed: string | null;
 };
-/** The number an employee signs in with. */
-export type SheetLogin = { emp_id: string; phone: string };
-export type ParsedSheet = { people: SheetPerson[]; priv: SheetPrivate[]; logins: SheetLogin[]; notes: { title: string; items: string[] }[] };
+export type ParsedSheet = { people: SheetPerson[]; priv: SheetPrivate[]; notes: { title: string; items: string[] }[] };
 
 type Raw = Record<string, unknown>;
 export const UNASSIGNED = "unassigned@fieldassist.com";
 const REQUIRED = ["Employee Number", "Full Name", "Email", "Date of Joining", "Job Status", "Department", "Manager", "Box Name", "Box HRBP", "H1 2026"];
-const MOBILE = ["mobile number", "mobile no", "mobile no.", "mobile", "mobile phone", "phone number", "phone", "contact number"];
 const key = (v: unknown) => String(v ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 const text = (v: unknown): string | null => {
   const s = String(v ?? "").replace(/\u00a0/g, " ").trim();
@@ -157,25 +153,7 @@ export function parseEmployeeSheet(empRows: Raw[], boxRows: Raw[], today = new D
     });
   });
 
-  // Mobile numbers for sign-in. A number shared by two people would open the wrong record, so neither gets it.
-  const mobileCol = MOBILE.map((m) => Object.keys(rows[0]).find((c) => key(c) === m)).find(Boolean);
-  const logins: SheetLogin[] = [];
-  if (!mobileCol) note("Mobile numbers", "The sheet has no Mobile Number column, so sign-in numbers were not changed");
-  else {
-    const imported = new Set(people.map((p) => p.emp_id));
-    const owners = new Map<string, Raw[]>();
-    list.filter((r) => !gone(r) && imported.has(id(r))).forEach((r) => {
-      const phone = indianMobile(r[mobileCol]);
-      if (!phone) { note("No usable 10-digit mobile number. They can't sign in unless one was saved earlier", tag(r)); return; }
-      if (!mail(r)) { note("Has a mobile number but no email. They can't sign in, because access follows the email on record", tag(r)); return; }
-      owners.set(phone, [...(owners.get(phone) ?? []), r]);
-    });
-    owners.forEach((l, phone) => {
-      if (l.length > 1) note("Two people share a mobile number. Neither was saved", l.map(tag).join(", "));
-      else logins.push({ emp_id: id(l[0]), phone });
-    });
-  }
-  return { people, priv, logins, notes: [...log.entries()].map(([title, items]) => ({ title, items })) };
+  return { people, priv, notes: [...log.entries()].map(([title, items]) => ({ title, items })) };
 }
 
 /** The known box whose name opens the text, for names that contain commas. */

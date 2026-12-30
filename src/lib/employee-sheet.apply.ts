@@ -12,12 +12,11 @@ const Private = z.object({
   emp_id: z.string().min(1), hrbp_rag: z.enum(["green", "amber", "red"]).nullable(), flight_risk: z.enum(["yes", "no"]).nullable(), remarks: s, action_taken: s,
   action_status: s, last_connect: s, nj_rating: z.number().nullable(), leaving_first_thought: s, leaving_trigger: s, leaving_could_have_changed: s,
 });
-const Login = z.object({ emp_id: z.string().min(1), phone: z.string().regex(/^91[6-9]\d{9}$/) });
 // The table does not allow blanks here. The filler is named in unrated_fields, so screens show "–".
 const FILLER = { h2_rating: 3, annual_rating: 3, potential_rating: 3, attrition_risk: 0, nine_box_quadrant: "Core Player", rag_status: "green" };
 const FILLED = ["h2_rating", "annual_rating", "potential_rating", "attrition_risk"];
 
-export const SheetData = z.object({ people: z.array(Person).min(1).max(3000), priv: z.array(Private).max(3000), logins: z.array(Login).max(3000) });
+export const SheetData = z.object({ people: z.array(Person).min(1).max(3000), priv: z.array(Private).max(3000) });
 
 /** Makes the database match the employee sheet. The sheet wins for the columns it has; everything else is kept. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -46,16 +45,6 @@ export async function applyEmployeeSheet(db: any, data: z.infer<typeof SheetData
   const problems: string[] = [];
   const check = (r: { error: { message: string } | null }) => { if (r.error) problems.push(r.error.message); };
   check(await db.from("employee_directory").upsert(data.people.filter((p) => p.email).map((p) => ({ email: p.email, display_name: p.name })), { onConflict: "email" }));
-  // Free the numbers of people who left first, in case someone else has one of them now.
-  const gone = data.people.filter((p) => !p.active).map((p) => p.emp_id);
-  for (let i = 0; i < gone.length; i += 200) check(await db.from("employee_logins").delete().in("emp_id", gone.slice(i, i + 200)));
-  let phones = 0;
-  if (data.logins.length) {
-    const r = await db.from("employee_logins").upsert(data.logins.map((l) => ({ ...l, updated_at: now })), { onConflict: "emp_id" });
-    if (r.error) problems.push(`mobile numbers for sign-in were not saved: ${r.error.message}`);
-    else phones = data.logins.length;
-  }
-
   const inUse = new Set(data.people.map((p) => p.email));
   const moved = data.people.flatMap((p) => { const was = old.get(p.emp_id)?.email?.toLowerCase(); return was && p.email && was !== p.email && !inUse.has(was) ? [{ was, to: p.email }] : []; });
   for (const { was, to } of moved) {
@@ -67,5 +56,5 @@ export async function applyEmployeeSheet(db: any, data: z.infer<typeof SheetData
   const inserted = data.people.filter((p) => !old.has(p.emp_id)).length;
   const inSheet = new Set(data.people.map((p) => p.emp_id));
   check(await db.from("audit_log").insert({ actor_email: actor, emp_id: "BULK", field: "employee_sheet", old_value: null, new_value: `inserted=${inserted}; updated=${rows.length - inserted}` }));
-  return { inserted, phones, updated: rows.length - inserted, notInSheet: [...old.values()].filter((e) => !inSheet.has(e.emp_id)).map((e) => `${e.name} (${e.emp_id})`), problems };
+  return { inserted, updated: rows.length - inserted, notInSheet: [...old.values()].filter((e) => !inSheet.has(e.emp_id)).map((e) => `${e.name} (${e.emp_id})`), problems };
 }
