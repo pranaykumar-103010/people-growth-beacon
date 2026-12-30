@@ -140,3 +140,8 @@ export function isAllowedEmail(email: string | null | undefined): boolean {
   const d = email.toLowerCase().split("@")[1];
   return ALLOWED_DOMAINS.includes(d as (typeof ALLOWED_DOMAINS)[number]);
 }
+
+/** New sign-ins use fieldassist.com only; ALLOWED_DOMAINS keeps people who are already signed in. */
+export function isLoginEmail(email: string): boolean {
+  return /^[^@\s]+@fieldassist\.com$/i.test(email);
+}
