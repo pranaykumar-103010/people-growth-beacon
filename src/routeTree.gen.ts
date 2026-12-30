@@ -25,6 +25,7 @@ import { Route as AppRiskMethodologyRouteImport } from './routes/_app/risk-metho
 import { Route as AppTalentMatrixRouteImport } from './routes/_app/talent-matrix'
 import { Route as AppWorkforceRouteImport } from './routes/_app/workforce'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiSyncSheetRouteImport } from './routes/api/sync-sheet'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -105,6 +106,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSyncSheetRoute = ApiSyncSheetRouteImport.update({
+  id: '/api/sync-sheet',
+  path: '/api/sync-sheet',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/talent-matrix': typeof AppTalentMatrixRoute
   '/workforce': typeof AppWorkforceRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/sync-sheet': typeof ApiSyncSheetRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/talent-matrix': typeof AppTalentMatrixRoute
   '/workforce': typeof AppWorkforceRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/sync-sheet': typeof ApiSyncSheetRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/_app/talent-matrix': typeof AppTalentMatrixRoute
   '/_app/workforce': typeof AppWorkforceRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/sync-sheet': typeof ApiSyncSheetRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/talent-matrix'
     | '/workforce'
     | '/api/chat'
+    | '/api/sync-sheet'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/talent-matrix'
     | '/workforce'
     | '/api/chat'
+    | '/api/sync-sheet'
   id:
     | '__root__'
     | '/'
@@ -212,6 +223,7 @@ export interface FileRouteTypes {
     | '/_app/talent-matrix'
     | '/_app/workforce'
     | '/api/chat'
+    | '/api/sync-sheet'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -220,6 +232,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PreviewRoute: typeof PreviewRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiSyncSheetRoute: typeof ApiSyncSheetRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -336,6 +349,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/sync-sheet': {
+      id: '/api/sync-sheet'
+      path: '/api/sync-sheet'
+      fullPath: '/api/sync-sheet'
+      preLoaderRoute: typeof ApiSyncSheetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -375,6 +395,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PreviewRoute: PreviewRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiSyncSheetRoute: ApiSyncSheetRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

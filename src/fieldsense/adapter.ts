@@ -152,7 +152,7 @@ export function buildFieldSenseData(input: Input): FieldSenseData {
       id, fn, n: subNames.filter((x) => x === sub).length > 1 ? `${sub} (${fn})` : sub,
       owner: nameOf(kind === "box" ? mostCommon(list.map((e) => lc(e.box_owner_email))) : mostCommon(list.map((e) => noneSet(lc(e.manager_email))))) || "–",
       cxo: nameOf(mostCommon(list.map((e) => lc(e.function_head_email)))) || "Unassigned",
-      hrbp: nameOf(mostCommon(list.map((e) => lc(e.box_hrbp_email))) || mostCommon(list.map((e) => lc(e.hrbp_email)))) || (list.some((e) => e.sheet_synced_at) ? "Unassigned" : hrbpOf(fn)),
+      hrbp: nameOf(mostCommon(list.map((e) => lc(e.box_hrbp_email)))) || (list.some((e) => e.sheet_synced_at) ? "Unassigned" : hrbpOf(fn)),
     };
   };
   const boxes = [...groups.entries()].map(([id, list]) => makeBox(id, list))
@@ -249,15 +249,13 @@ export function buildFieldSenseData(input: Input): FieldSenseData {
 
   // ---- who is looking ----
   const myName = nameOf(myEmail);
-  const myPeople = rows.some((e) => lc(e.hrbp_email) === myEmail || lc(e.box_hrbp_email) === myEmail);
-  const myScopes = input.scopes.filter((s) => lc(s.user_email) === myEmail);
+  const myPeople = rows.some((e) => lc(e.box_hrbp_email) === myEmail);
   const role: FsRole = isAdmin ? "admin"
     : cxos.some((c) => c.n === myName) ? "cxo"
-    : myScopes.length || myPeople ? "hrbp"
+    : myPeople ? "hrbp"
     : "mgr";
   // The database already limits an HRBP to their own people, so every box they receive is theirs.
-  if (role === "hrbp" && myPeople) boxes.forEach((b) => { b.hrbp = myName; });
-  else if (role === "hrbp") boxes.forEach((b) => { if (myScopes.some((s) => s.department === b.fn)) b.hrbp = myName; });
+  if (role === "hrbp") boxes.forEach((b) => { b.hrbp = myName; });
   const hrbps = [...new Set(boxes.map((b) => b.hrbp))].filter((n) => n !== "Unassigned");
 
   const reach = (name: string) => {
