@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { AppRole } from "@/lib/types";
 
+const WIDEST_FIRST: AppRole[] = ["hrbp_admin", "function_head", "rollup_manager", "manager"];
+
 export type AuthState = {
   user: { id: string; email: string } | null;
   email: string | null;
@@ -22,9 +24,11 @@ export function useAuth(): AuthState {
       if (!active) return;
       if (!session?.user) { setUser(null); setRole(null); setLoading(false); return; }
       setUser({ id: session.user.id, email: session.user.email ?? "" });
-      const { data } = await supabase.from("user_roles").select("role").eq("user_id", session.user.id).maybeSingle();
+      // An account can hold more than one role; the widest one counts, as it does in the database.
+      const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", session.user.id);
       if (!active) return;
-      setRole((data?.role as AppRole) ?? "manager");
+      if (error) console.error("[useAuth]", error.message);
+      setRole(WIDEST_FIRST.find((r) => data?.some((x) => x.role === r)) ?? "manager");
       setLoading(false);
     };
     supabase.auth.getSession().then(({ data }) => apply(data.session));
