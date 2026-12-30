@@ -27,14 +27,21 @@ export type FsPerson = {
   id: string; name: string; email: string; title: string; level: string; box: string; fn: string; mgr: string; stub?: boolean;
   joined: number; tenure?: number; rat: (number | undefined)[]; potN?: number; risk?: number; ragDb?: "r" | "a" | "g"; seg?: string;
   fr?: "High" | "Low"; prevRating?: number;
-  drivers: string[]; crit: boolean; succ?: string; succNotes?: string; growth: boolean; growthPlan?: string; promoM?: number; promoted: boolean;
+  drivers: string[]; crit: boolean; succ?: string; succNotes?: string; growth: boolean; growthPlan?: string; promoM?: number; promoted: boolean; prevLevel?: string;
   ramp?: string; loc?: string; note?: string; work: string;
   goalOn: Record<string, boolean>; revOn: Record<string, boolean>;
   hist: { cy: string; r: number; ann?: boolean }[];
   roadmap: { next: string; when: string; focus: string[] } | null;
+  // No source yet, so the adapter never sets these. The screens already read them; only the preview fills them.
+  compa?: number; leave?: number; over?: number; recog?: number; mgrChg?: number;
 };
-export type FsBox = { id: string; n: string; cxo: string; owner: string; hrbp: string; fn: string };
-export type FsAction = { id?: string; kind: string; target: string; owner: string; due: string; st: string };
+export type FsBox = {
+  id: string; n: string; cxo: string; owner: string; hrbp: string; fn: string;
+  // no source yet, filled only in the preview
+  margin?: number; rev?: number; energy?: number; target?: number; rank?: number; compa?: number;
+};
+/** A nudge is an action of kind "Nudge"; toMe marks the ones addressed to the person signed in. */
+export type FsAction = { id?: string; kind: string; target: string; owner: string; due: string; st: string; toMe?: boolean; note?: string };
 export type FsComment = { who: string; t: string; m: string };
 export type FsRole = "admin" | "cxo" | "mgr" | "hrbp";
 
@@ -55,6 +62,8 @@ export type FieldSenseData = {
   hires: { box: string; fn: string; pos: string; st: string; days: number }[];
   comments: Record<string, FsComment[]>;
   actions: FsAction[];
+  /** Only the preview fills this: emp ids per month and risk type. The database keeps no such history. */
+  riskHistory?: Record<string, Record<string, string[]>>;
 };
 
 export type PrivateRow = { emp_id: string; hrbp_rag: string | null; flight_risk: string | null; remarks: string | null; action_taken: string | null; action_status: string | null; last_connect: string | null; leaving_first_thought: string | null; leaving_trigger: string | null; leaving_could_have_changed: string | null };
@@ -175,7 +184,7 @@ export function buildFieldSenseData(input: Input): FieldSenseData {
       // A box someone chose by hand always wins; otherwise the latest rating and potential decide.
       seg: e.nine_box_override ? QUADRANT_TO_SEG[e.nine_box_override] : pot === undefined || h1 !== undefined ? undefined : QUADRANT_TO_SEG[e.nine_box_quadrant] ?? "MM",
       drivers: e.flight_risk_drivers ?? [], crit: !!e.is_critical_role, succ: readiness, succNotes: e.succession_notes?.trim() || undefined,
-      growth: !!path, growthPlan: path, promoM: promo, promoted: promo !== undefined && promo >= 0 && promo <= 12,
+      growth: !!path, growthPlan: path, promoM: promo, promoted: promo !== undefined && promo >= 0 && promo <= 12, prevLevel: e.previous_level?.trim() || undefined,
       ramp: joined < 120 && njRisk !== undefined ? (njRisk >= 50 ? "behind" : "on track") : undefined,
       loc: e.location ?? undefined, note: record || undefined, work: /notice|resigned/i.test(e.job_status ?? "") ? "Serving notice" : "Active", goalOn: {}, revOn: {},
       hist: [
@@ -278,6 +287,7 @@ export function buildFieldSenseData(input: Input): FieldSenseData {
       id: a.id, kind: a.category, target: a.title.startsWith(`${a.category}: `) ? a.title.slice(a.category.length + 2) : a.title,
       owner: a.context?.match(/^Owner (.+?) · due /)?.[1] ?? (nameOf(a.manager_email) || "–"), due: a.context?.match(/ · due (.+)$/)?.[1] ?? "",
       st: a.status === "done" ? "Done" : "Open",
+      ...(a.category === "Nudge" ? { toMe: !!myEmail && lc(a.manager_email) === myEmail, note: a.context ?? "" } : {}),
     })),
   };
 }

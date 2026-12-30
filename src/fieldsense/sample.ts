@@ -70,10 +70,48 @@ export function sampleData(): FieldSenseData {
   })) as unknown as OpenPosition[];
   const first = employees.find((e) => e.attrition_risk >= 65 && e.active) ?? employees[0];
 
-  return buildFieldSenseData({
+  const data = buildFieldSenseData({
     me: { uid: "preview", email: me.email }, role: "hrbp_admin", employees, positions, priv, scopes: [],
     directory: [...hr, ...heads].map((p) => ({ email: p.email, display_name: p.name })),
     notes: [{ employee_id: first.emp_id, note: "Sample comment: spoke this week, follow up on Friday.", created_at: new Date().toISOString(), author_id: "preview" }],
-    actions: [{ id: "a1", title: `Stay conversation: ${first.name}`, category: "Stay conversation", context: `Owner ${me.name} · due This week`, manager_email: null, status: "open" }],
+    actions: [{ id: "a1", title: `Stay conversation: ${first.name}`, category: "Stay conversation", context: `Owner ${me.name} · due This week`, manager_email: null, status: "open" },
+      { id: "a2", title: "Nudge: Catch-up this week", category: "Nudge", context: `From ${heads[0].name} · Could we find 20 minutes this week?`, manager_email: me.email, status: "open" }],
   });
+  return fillUnconnected(data, rnd);
+}
+
+/** Pay, leave, workload, praise and box economics have no source in the live app yet. The preview invents them so every screen can be seen working. */
+function fillUnconnected(d: FieldSenseData, rnd: () => number): FieldSenseData {
+  const between = (a: number, b: number) => a + rnd() * (b - a);
+  d.people.forEach((p) => {
+    const strained = (p.risk ?? 0) >= 50;
+    p.compa = Math.round(between(strained ? 0.78 : 0.88, 1.16) * 100) / 100;
+    p.leave = Math.round(between(8, strained ? 290 : 190));
+    p.over = rnd() < (strained ? 0.5 : 0.12) ? Math.round(between(3, 7)) : Math.floor(rnd() * 3);
+    p.recog = Math.round(between(10, 260));
+    if (rnd() < 0.07) p.mgrChg = Math.round(between(10, 85));
+  });
+  d.boxes.forEach((b, i) => {
+    const hc = d.people.filter((p) => p.box === b.id).length;
+    b.margin = [24, 16, 9, 27, 14, 21, 18][i % 7];
+    b.rev = [46, 38, 26, 52, 33, 41, 36][i % 7];
+    b.energy = [72, 58, 49, 76, 61, 68, 55][i % 7];
+    b.target = hc + [1, 0, 2, 0, -1, 3, 0][i % 7];
+    b.compa = Math.round((d.people.filter((p) => p.box === b.id).reduce((a, p) => a + (p.compa ?? 1), 0) / Math.max(1, hc)) * 100) / 100;
+  });
+  [...d.boxes].sort((a, b) => b.margin! - a.margin!).forEach((b, i) => { b.rank = i + 1; });
+
+  // eleven earlier months for "People at risk by month"
+  const now = new Date();
+  d.riskHistory = {};
+  for (let m = 11; m >= 1; m -= 1) {
+    const day = new Date(now.getFullYear(), now.getMonth() - m, 1);
+    const month: Record<string, string[]> = {};
+    ["all", "flight", "burn", "grow", "perf"].forEach((k, i) => {
+      const share = 0.06 + 0.02 * i + (11 - m) * 0.009 + (m === 5 - (i % 3) ? 0.07 : 0);
+      month[k] = d.people.filter((p) => rnd() < share * ((p.risk ?? 0) >= 40 ? 2 : 0.6)).map((p) => p.id);
+    });
+    d.riskHistory[`${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}`] = month;
+  }
+  return d;
 }
