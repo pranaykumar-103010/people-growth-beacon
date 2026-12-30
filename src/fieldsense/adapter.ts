@@ -2,6 +2,7 @@
 // Rule: a field that is not in the database is left undefined. It is never estimated.
 import type { Employee, AppRole } from "@/lib/types";
 import { nameFromEmail } from "@/lib/scope";
+import { QUADRANT_TO_SEG, SEG_TO_QUADRANT, ratingsOf } from "@/lib/talent-rules";
 import type { OpenPosition } from "@/hooks/use-open-positions";
 
 const DAY = 864e5;
@@ -12,20 +13,16 @@ const HRBP_BY_DEPARTMENT: Record<string, string> = {
   Technology: "pranay.kumar@flick2know.com",
 };
 
-/** Saved 9-box quadrant name <-> FieldSense segment (performance + potential). */
-const QUADRANT_TO_SEG: Record<string, string> = {
-  Star: "HH", "High Performer": "HM", Risk: "HL",
-  "Key Player": "MH", "Core Player": "MM", "Solid Performer": "ML",
-  "Question Mark": "LH", Inconsistent: "LM", Iceberg: "LL",
-};
-export const SEG_TO_QUADRANT = Object.fromEntries(Object.entries(QUADRANT_TO_SEG).map(([q, s]) => [s, q]));
+export { SEG_TO_QUADRANT };
 
 const READINESS: Record<string, string> = { ready_now: "now", ready_1y: "1y", ready_2y: "2y", ic_track: "ic" };
 const RAG: Record<string, "r" | "a" | "g"> = { red: "r", amber: "a", green: "g" };
 
 export type FsPerson = {
   id: string; name: string; email: string; title: string; level: string; box: string; fn: string; mgr: string; stub?: boolean;
-  joined: number; tenure?: number; rat: (number | undefined)[]; potN?: number; risk?: number; ragDb?: "r" | "a" | "g"; seg?: string;
+  joined: number; tenure?: number; rat: (number | undefined)[]; potN?: number; risk?: number; ragDb?: "r" | "a" | "g";
+  /** current rating: the latest completed one on record */ now?: number;
+  /** 9-box position saved in the database, and the one set by hand (which always wins) */ seg?: string; segSet?: string;
   fr?: "High" | "Low"; prevRating?: number;
   drivers: string[]; crit: boolean; succ?: string; succNotes?: string; growth: boolean; growthPlan?: string; promoM?: number; promoted: boolean; prevLevel?: string;
   ramp?: string; loc?: string; note?: string; work: string;
@@ -58,7 +55,7 @@ export type FieldSenseData = {
   hrbps: string[];
   people: FsPerson[];
   stubs: FsPerson[];
-  exits: { name: string; box: string; tenM?: number; crit: boolean; hipo: boolean; theme: string; when: Date }[];
+  exits: { name: string; box: string; tenM?: number; crit: boolean; now?: number; hipo?: boolean; theme: string; when: Date }[];
   hires: { box: string; fn: string; pos: string; st: string; days: number }[];
   comments: Record<string, FsComment[]>;
   actions: FsAction[];
@@ -161,12 +158,8 @@ export function buildFieldSenseData(input: Input): FieldSenseData {
   // ---- people ----
   const people: FsPerson[] = current.map((e) => {
     const joined = Math.max(0, dayDiff(e.joining_date, today));
-    const h2 = unrated(e, "h2_rating") ? undefined : num(e.h2_rating);
-    const annual = unrated(e, "annual_rating") ? undefined : num(e.annual_rating);
-    const h1 = num(e.h1_2026_rating);
     // Once the sheet is in, H1 2026 is the latest rating and H2 is the one before it.
-    const latest = e.sheet_synced_at ? h1 : annual;
-    const pot = unrated(e, "potential_rating") ? undefined : num(e.potential_rating);
+    const { h2, annual, h1, latest, pot, current: now } = ratingsOf(e);
     const p = priv.get(e.emp_id);
     const record = [e.hrbp_insights, p?.remarks && `Remarks: ${p.remarks}`, p?.action_taken && `Action taken: ${p.action_taken}`, p?.action_status && `Status: ${p.action_status}`, p?.last_connect && `Last connect: ${p.last_connect}`,
       p?.leaving_first_thought && `First thought about leaving: ${p.leaving_first_thought}`, p?.leaving_trigger && `What triggered it: ${p.leaving_trigger}`, p?.leaving_could_have_changed && `What could have changed it: ${p.leaving_could_have_changed}`]
@@ -178,11 +171,12 @@ export function buildFieldSenseData(input: Input): FieldSenseData {
     return {
       id: e.emp_id, name: rowName.get(e.emp_id)!, email: lc(e.email), title: e.job_title?.trim() || "Role not set", level: e.level?.trim().toUpperCase() || "–",
       box: boxOf(e), fn: e.department, mgr: nameOf(noneSet(lc(e.manager_email))),
-      joined, tenure: +(joined / 365.25).toFixed(1), rat: [undefined, undefined, h2, latest], prevRating: e.sheet_synced_at ? h2 : undefined, potN: pot,
+      joined, tenure: +(joined / 365.25).toFixed(1), rat: [undefined, undefined, h2, latest], now, prevRating: e.sheet_synced_at ? h2 : undefined, potN: pot,
       risk: unrated(e, "attrition_risk") ? undefined : num(e.attrition_risk), fr: p?.flight_risk === "yes" ? "High" : p?.flight_risk === "no" ? "Low" : undefined,
       ragDb: p?.hrbp_rag ? RAG[p.hrbp_rag] : unrated(e, "attrition_risk") ? undefined : RAG[e.rag_status],
       // A box someone chose by hand always wins; otherwise the latest rating and potential decide.
-      seg: e.nine_box_override ? QUADRANT_TO_SEG[e.nine_box_override] : pot === undefined || h1 !== undefined ? undefined : QUADRANT_TO_SEG[e.nine_box_quadrant] ?? "MM",
+      segSet: e.nine_box_override ? QUADRANT_TO_SEG[e.nine_box_override] : undefined,
+      seg: pot === undefined || h1 !== undefined ? undefined : QUADRANT_TO_SEG[e.nine_box_quadrant] ?? "MM",
       drivers: e.flight_risk_drivers ?? [], crit: !!e.is_critical_role, succ: readiness, succNotes: e.succession_notes?.trim() || undefined,
       growth: !!path, growthPlan: path, promoM: promo, promoted: promo !== undefined && promo >= 0 && promo <= 12, prevLevel: e.previous_level?.trim() || undefined,
       ramp: joined < 120 && njRisk !== undefined ? (njRisk >= 50 ? "behind" : "on track") : undefined,
@@ -242,7 +236,7 @@ export function buildFieldSenseData(input: Input): FieldSenseData {
     if (!groups.has(id) && !extraBoxes.some((b) => b.id === id)) extraBoxes.push(makeBox(id, [e]));
     return {
       name: rowName.get(e.emp_id)!, box: id, tenM: Math.max(0, Math.floor((new Date(e.exit_date!).getTime() - new Date(e.joining_date).getTime()) / DAY / 30.44)),
-      crit: !!e.is_critical_role, hipo: !unrated(e, "potential_rating") && Number(e.potential_rating) >= 3.5 && Number(e.h1_2026_rating ?? e.annual_rating) >= 3.5,
+      crit: !!e.is_critical_role, now: ratingsOf(e).current,
       theme: e.resignation_type ? e.resignation_type : e.sheet_synced_at ? "Not recorded" : e.exit_type === "regrettable" ? "Regrettable" : e.exit_type === "non_regrettable" ? "Non-regrettable" : "Not recorded", when: new Date(e.exit_date!),
     };
   });

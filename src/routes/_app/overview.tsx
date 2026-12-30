@@ -15,6 +15,7 @@ import { SoWhatFooter } from "@/components/SoWhatFooter";
 import { OrgHeatmapGrid } from "@/components/OrgHeatmapGrid";
 import { exportEmployeesXlsx } from "@/lib/export";
 import { tenureDays } from "@/lib/types";
+import { isHipo, readRules } from "@/lib/talent-rules";
 import type { Employee } from "@/lib/types";
 import { generateExecutiveInsights } from "@/lib/ai.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -99,7 +100,7 @@ function Overview() {
     [onRoll],
   );
   const hipoAtRisk = useMemo(
-    () => atRisk.filter((e) => e.potential_rating >= 3.5 && e.annual_rating >= 3.5),
+    () => atRisk.filter((e) => isHipo(e)),
     [atRisk],
   );
 
@@ -117,7 +118,7 @@ function Overview() {
     [onRoll],
   );
   const hipoOrCritical = useMemo(
-    () => onRoll.filter((e) => e.is_critical_role || (e.potential_rating >= 3.5 && e.annual_rating >= 3.5)),
+    () => onRoll.filter((e) => e.is_critical_role || isHipo(e)),
     [onRoll],
   );
   const avgHc = (hcAtFyStart + onRoll.length) / 2 || 1;
@@ -142,7 +143,7 @@ function Overview() {
   const summary = useMemo(() => {
     const lines = [
       `Population: ${onRoll.length} on-roll. Health Index ${health.score}/100 (${health.parts.map((p) => `${p.label} ${p.value}`).join(", ")}).`,
-      `At flight risk (score >= 60): ${atRisk.length} (${pct(atRisk.length, onRoll.length)}%). High performers at risk: ${hipoAtRisk.length}.`,
+      `At flight risk (score >= 60): ${atRisk.length} (${pct(atRisk.length, onRoll.length)}%). HiPos at risk (current rating ${readRules().hipo} or above): ${hipoAtRisk.length}.`,
       `Critical roles without ready-now/1-year successor: ${criticalUncovered.length}.`,
       `New joiners <= 90 days: ${onRoll.filter((e) => tenureDays(e.joining_date) <= 90).length}.`,
       "Sub-department telemetry (name | headcount | avg risk | avg rating | critical roles):",
@@ -195,7 +196,7 @@ function Overview() {
           <KpiCard icon={Briefcase} label="Open Positions" value={openPositionsCount} sub={`${openPositions.length} tracked total`} onClick={() => navigate({ to: "/workforce" })} />
           <KpiCard icon={TrendingUp} label="HC Growth" value={`${hcGrowthPct >= 0 ? "+" : ""}${hcGrowthPct}%`} sub="Since FY start" tone={hcGrowthPct < 0 ? "warning" : "good"} onClick={() => navigate({ to: "/workforce" })} />
           <KpiCard icon={Trophy} label="High Performers" value={highPerformers.length} sub={`Rating ≥ ${HIGH_PERFORMER_THRESHOLD} · avg ${avgPerformance.toFixed(2)}/5`} tone="good" onClick={() => navigate({ to: "/high-performers" })} />
-          <KpiCard icon={Gauge} label="HiPo + Critical" value={hipoOrCritical.length} sub="High potential or critical role" tone="good" onClick={() => navigate({ to: "/talent-matrix" })} />
+          <KpiCard icon={Gauge} label="HiPo + Critical" value={hipoOrCritical.length} sub={`Rated ${readRules().hipo} or above, or critical role`} tone="good" onClick={() => navigate({ to: "/talent-matrix" })} />
           <KpiCard icon={Percent} label="Attrition %" value={`${attritionPct}%`} sub="FY26 exits / avg HC" tone={attritionPct >= 15 ? "danger" : attritionPct >= 8 ? "warning" : "good"} onClick={() => navigate({ to: "/attrition" })} />
         </div>
       </section>
@@ -228,7 +229,7 @@ function Overview() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 content-start">
           <KpiCard icon={Users} label="On-Roll" value={onRoll.length} sub={`${SCOPE_LABEL[scope]}`} />
           <KpiCard icon={AlertTriangle} label="At Flight Risk" value={atRisk.length} sub={`${pct(atRisk.length, onRoll.length)}% of scope`} tone={atRisk.length ? "danger" : "good"} />
-          <KpiCard icon={TrendingUp} label="High Performers at Risk" value={hipoAtRisk.length} sub="Rating & potential ≥ 3.5" tone={hipoAtRisk.length ? "warning" : "good"} />
+          <KpiCard icon={TrendingUp} label="HiPos at Risk" value={hipoAtRisk.length} sub={`Current rating ≥ ${readRules().hipo}`} tone={hipoAtRisk.length ? "warning" : "good"} />
           <KpiCard icon={ShieldCheck} label="Uncovered Critical Roles" value={criticalUncovered.length} sub="No ready-now / 1-yr successor" tone={criticalUncovered.length ? "warning" : "good"} />
         </div>
       </section>

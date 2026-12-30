@@ -97,8 +97,8 @@ export const QUADRANTS = [
 export type Quadrant = typeof QUADRANTS[number];
 
 export const QUADRANT_DESC: Record<Quadrant, string> = {
-  Star: "Future leader · perf 4-5 / pot 4-5",
-  "Key Player": "Strong potential · perf 3 / pot 4-5",
+  Star: "Shown as Supernova · performance 4.7 or above and potential 5",
+  "Key Player": "Shown as Star · high potential, performance at or above the medium limit",
   "Question Mark": "High capability, underperforming · perf 1-2 / pot 4-5",
   "High Performer": "Top contributor · perf 4-5 / pot 3",
   "Core Player": "Reliable & stable · perf 3 / pot 3",

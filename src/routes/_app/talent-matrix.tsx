@@ -10,6 +10,7 @@ import { exportEmployeesXlsx } from "@/lib/export";
 import { SoWhatFooter } from "@/components/SoWhatFooter";
 import type { Employee, Quadrant } from "@/lib/types";
 import { QUADRANT_DESC, tenureDays } from "@/lib/types";
+import { nineBoxLabel, quadrantLabel, quadrantOf } from "@/lib/talent-rules";
 import { moveEmployeeQuadrant } from "@/lib/employees.functions";
 import { generateIdp } from "@/lib/ai.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -76,7 +77,8 @@ function TalentMatrix() {
     const m = {} as Record<Quadrant, Employee[]>;
     for (const row of LABELS) for (const l of row) m[l] = [];
     for (const e of employees) {
-      const q = (e.nine_box_quadrant as Quadrant) in m ? (e.nine_box_quadrant as Quadrant) : "Core Player";
+      const q = quadrantOf(e);
+      if (!q) continue; // no performance or potential rating: not placed
       m[q].push(e);
     }
     // Critical-role employees surface first in every box, then by flight-risk score.
@@ -89,14 +91,16 @@ function TalentMatrix() {
     return m;
   }, [employees]);
 
+  const unplaced = employees.length - Object.values(byQuadrant).reduce((n, l) => n + l.length, 0);
+
   const onDrop = async (target: Quadrant, empId: string) => {
     setDragOver(null);
     if (!isAdmin) return;
     const emp = employees.find((e) => e.emp_id === empId);
-    if (!emp || emp.nine_box_quadrant === target) return;
+    if (!emp || quadrantOf(emp) === target) return;
     try {
       await move({ data: { emp_id: empId, quadrant: target } });
-      toast.success(`${emp.name} moved to ${target}`);
+      toast.success(`${emp.name} moved to ${quadrantLabel(target)}`);
       qc.invalidateQueries({ queryKey: ["employees"] });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Move failed");
@@ -135,7 +139,7 @@ function TalentMatrix() {
         {SUMMARY_TILES.map((q) => (
           <button key={q} onClick={() => setActiveQuad(q)}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition hover:shadow-sm ${COLOR[q]}`}>
-            {q}<span className="font-display text-sm">{byQuadrant[q]?.length ?? 0}</span>
+            {quadrantLabel(q)}<span className="font-display text-sm">{byQuadrant[q]?.length ?? 0}</span>
           </button>
         ))}
       </div>
@@ -162,7 +166,7 @@ function TalentMatrix() {
                   className="flex items-center justify-between px-3 py-2 border-b-2 border-current/25 hover:bg-black/5 transition flex-shrink-0"
                 >
                   <div className="min-w-0 text-left">
-                    <div className="text-[12px] uppercase tracking-wider font-bold leading-tight truncate">{label}</div>
+                    <div className="text-[12px] uppercase tracking-wider font-bold leading-tight truncate" title={QUADRANT_DESC[label]}>{quadrantLabel(label)}</div>
                     <div className="text-[10px] opacity-75 leading-tight">{list.length} {list.length === 1 ? "person" : "people"}</div>
                   </div>
                   <span className="text-[10px] underline opacity-80 ml-2 flex-shrink-0 font-medium">View all →</span>
@@ -191,7 +195,7 @@ function TalentMatrix() {
           })}
         </div>
       </div>
-      <div className="text-[11px] uppercase tracking-widest text-muted-foreground font-semibold text-center pt-2 flex-shrink-0">Performance →</div>
+      <div className="text-[11px] uppercase tracking-widest text-muted-foreground font-semibold text-center pt-2 flex-shrink-0">Performance →{unplaced > 0 ? ` · ${unplaced} not placed (no performance or potential rating)` : ""}</div>
     </div>
 
       <SoWhatFooter employees={employees} page="Talent & Performance" />
@@ -200,7 +204,7 @@ function TalentMatrix() {
       <Sheet open={!!activeQuad} onOpenChange={(o) => !o && setActiveQuad(null)}>
         <SheetContent className="w-full sm:max-w-md overflow-y-auto p-6">
           <SheetHeader className="mb-4">
-            <SheetTitle className="font-display">{activeQuad}</SheetTitle>
+            <SheetTitle className="font-display">{activeQuad ? quadrantLabel(activeQuad) : ""}</SheetTitle>
             <SheetDescription>{activeQuad ? QUADRANT_DESC[activeQuad] : ""}</SheetDescription>
           </SheetHeader>
           <ul className="space-y-2">
@@ -240,7 +244,7 @@ function TalentMatrix() {
               <div className="grid grid-cols-3 gap-3 text-xs mb-4">
                 <div><div className="text-muted-foreground">Annual Rating</div><div className="font-medium text-sm">{picked.annual_rating}</div></div>
                 <div><div className="text-muted-foreground">Potential</div><div className="font-medium text-sm">{picked.potential_rating}</div></div>
-                <div><div className="text-muted-foreground">Segment</div><div className="font-medium text-sm">{picked.nine_box_quadrant}</div></div>
+                <div><div className="text-muted-foreground">Segment</div><div className="font-medium text-sm">{nineBoxLabel(picked)}</div></div>
               </div>
 
               <div className="rounded-lg border bg-card p-4 mb-4">

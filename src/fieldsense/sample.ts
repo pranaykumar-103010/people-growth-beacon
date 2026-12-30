@@ -101,14 +101,17 @@ function fillUnconnected(d: FieldSenseData, rnd: () => number): FieldSenseData {
   });
   [...d.boxes].sort((a, b) => b.margin! - a.margin!).forEach((b, i) => { b.rank = i + 1; });
 
+  // one or two Supernovas, so the 9-box and its glow can be seen
+  d.people.filter((p) => p.mgr && !p.stub).slice(5, 30).filter((_, i) => i % 12 === 0).forEach((p) => { p.potN = 5; p.now = 4.8; p.rat[3] = 4.8; p.hist = p.hist.map((h) => (h.cy === "H1 2026" ? { ...h, r: 4.8 } : h)); });
+
   // eleven earlier months for "People at risk by month"
   const now = new Date();
   d.riskHistory = {};
   for (let m = 11; m >= 1; m -= 1) {
     const day = new Date(now.getFullYear(), now.getMonth() - m, 1);
     const month: Record<string, string[]> = {};
-    ["all", "flight", "burn", "grow", "perf"].forEach((k, i) => {
-      const share = 0.06 + 0.02 * i + (11 - m) * 0.009 + (m === 5 - (i % 3) ? 0.07 : 0);
+    ["all", "flight", "burn", "grow", "perf", "wflight", "wburn", "wgrow", "wperf", "wnew"].forEach((k, i) => {
+      const share = 0.06 + 0.02 * (i % 5) + (11 - m) * 0.009 + (m === 5 - (i % 3) ? 0.07 : 0);
       month[k] = d.people.filter((p) => rnd() < share * ((p.risk ?? 0) >= 40 ? 2 : 0.6)).map((p) => p.id);
     });
     d.riskHistory[`${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}`] = month;

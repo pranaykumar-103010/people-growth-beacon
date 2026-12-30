@@ -19,6 +19,7 @@ import {
 import { EmployeeSheetSync } from "@/components/EmployeeSheetSync";
 import { upsertEmployees, updateEmployeeField } from "@/lib/employees.functions";
 import { slugifyEmail } from "@/lib/types";
+import { nineBoxLabel } from "@/lib/talent-rules";
 import type { Employee } from "@/lib/types";
 
 export const Route = createFileRoute("/_app/admin")({
@@ -272,7 +273,7 @@ function InlineEditGrid() {
     const term = q.trim().toLowerCase();
     if (!term) return employees;
     return employees.filter((e) =>
-      [e.name, e.emp_id, e.email, e.sub_vertical, e.manager_email, e.nine_box_quadrant]
+      [e.name, e.emp_id, e.email, e.sub_vertical, e.manager_email, nineBoxLabel(e)]
         .filter(Boolean).some((x) => String(x).toLowerCase().includes(term))
     );
   }, [employees, q]);
@@ -328,7 +329,7 @@ function InlineEditGrid() {
                   <TableCell><EditableCell type="number" value={String(e.h2_rating)} onSave={(v) => save(e.emp_id, "h2_rating", Number(v))} /></TableCell>
                   <TableCell><EditableCell type="number" value={String(e.potential_rating)} onSave={(v) => save(e.emp_id, "potential_rating", Number(v))} /></TableCell>
                   <TableCell><EditableCell type="number" value={String(e.attrition_risk)} onSave={(v) => save(e.emp_id, "attrition_risk", Number(v))} /></TableCell>
-                  <TableCell className="text-xs">{e.nine_box_quadrant}</TableCell>
+                  <TableCell className="text-xs">{nineBoxLabel(e)}</TableCell>
                   <TableCell className="min-w-48"><EditableCell value={e.hrbp_insights ?? ""} onSave={(v) => save(e.emp_id, "hrbp_insights", v)} /></TableCell>
                   <TableCell className="min-w-48"><EditableCell value={e.succession_notes ?? ""} onSave={(v) => save(e.emp_id, "succession_notes", v)} /></TableCell>
                   <TableCell className="min-w-48"><EditableCell value={e.future_career_path ?? ""} onSave={(v) => save(e.emp_id, "future_career_path", v)} /></TableCell>

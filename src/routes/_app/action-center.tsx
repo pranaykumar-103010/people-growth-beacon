@@ -9,6 +9,7 @@ import { useScope, nameFromEmail } from "@/lib/scope";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { tenureDays } from "@/lib/types";
+import { currentRating, isHipo } from "@/lib/talent-rules";
 import type { Employee } from "@/lib/types";
 import { toast } from "sonner";
 
@@ -40,11 +41,11 @@ function buildSuggestions(list: Employee[]): Suggestion[] {
   const out: Suggestion[] = [];
   for (const e of list) {
     if (!e.active || e.exit_date) continue;
-    if (e.attrition_risk >= 60 && e.potential_rating >= 3.5 && e.annual_rating >= 3.5) {
+    if (e.attrition_risk >= 60 && isHipo(e)) {
       out.push({
         key: `${e.emp_id}-stay`, emp: e, severity: 3, category: "Retention",
         title: `Stay conversation with ${e.name}`,
-        rootCause: `High performer (rating ${e.annual_rating}, potential ${e.potential_rating}) at risk score ${e.attrition_risk}${e.flight_risk_drivers?.length ? ` — drivers: ${e.flight_risk_drivers.join(", ")}` : ""}.`,
+        rootCause: `HiPo (current rating ${currentRating(e)}) at risk score ${e.attrition_risk}${e.flight_risk_drivers?.length ? ` — drivers: ${e.flight_risk_drivers.join(", ")}` : ""}.`,
         recommended: "Run a structured stay interview within 14 days, agree one concrete growth commitment, and log the outcome.",
       });
     } else if (e.attrition_risk >= 60) {

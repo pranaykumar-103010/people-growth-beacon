@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { nineBoxLabel, quadrantOf } from "@/lib/talent-rules";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const InsightSchema = z.object({
@@ -37,7 +38,7 @@ export const generateEmployeeInsight = createServerFn({ method: "POST" })
 Role: ${emp.job_title} (${emp.level}) · ${emp.department} / ${emp.sub_vertical ?? "—"}
 Tenure: ${tenureYrs} years
 Annual Rating: ${emp.annual_rating}/5 · Potential: ${emp.potential_rating}/5
-Current attrition risk: ${emp.attrition_risk}/100 · 9-Box: ${emp.nine_box_quadrant}
+Current attrition risk: ${emp.attrition_risk}/100 · 9-Box: ${nineBoxLabel(emp)}
 Talent segment: ${emp.talent_segment ?? "—"} · Leadership readiness: ${emp.leadership_readiness ?? "—"}
 Existing HRBP notes: ${emp.hrbp_insights ?? "none"}`;
 
@@ -85,7 +86,7 @@ export const generateDepartmentInsight = createServerFn({ method: "POST" })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { supabase } = context as unknown as { supabase: any };
     const { data: rows, error } = await supabase
-      .from("employees").select("name,job_title,level,sub_vertical,annual_rating,potential_rating,attrition_risk,talent_segment,nine_box_quadrant,hrbp_insights")
+      .from("employees").select("*")
       .eq("department", data.department).eq("active", true);
     if (error) throw new Error(error.message);
     if (!rows || rows.length === 0) throw new Error("No visible employees in that department");
@@ -94,7 +95,7 @@ export const generateDepartmentInsight = createServerFn({ method: "POST" })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const avg = (k: string) => (rows.reduce((s: number, r: any) => s + Number(r[k] ?? 0), 0) / total).toFixed(2);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const stars = rows.filter((r: any) => r.nine_box_quadrant === "Star").length;
+    const stars = rows.filter((r: any) => quadrantOf(r) === "Star").length;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const highRisk = rows.filter((r: any) => Number(r.attrition_risk) >= 65).length;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -117,7 +118,7 @@ Headcount (visible): ${total}
 Avg annual rating: ${avg("annual_rating")}  ·  Avg potential: ${avg("potential_rating")}
 Avg attrition risk: ${avg("attrition_risk")}/100
 High-risk employees (>=65): ${highRisk}
-Stars (high perf + high pot): ${stars}
+Supernovas (performance 4.7+ and potential 5): ${stars}
 Segment distribution: ${JSON.stringify(segDist)}
 
 Generate department-level HRBP insight:
@@ -269,7 +270,7 @@ Employee code: ${emp.emp_id}
 Role: ${emp.job_title ?? "—"} (${emp.level ?? "—"}) · ${emp.department} / ${emp.sub_vertical ?? "—"}
 Tenure: ${tenureMonths} months
 Annual Rating: ${perf}/5 · Potential Rating: ${pot}/5 · Placement axis: ${axis}
-9-Box segment: ${emp.nine_box_quadrant} · Talent segment: ${emp.talent_segment ?? "—"}
+9-Box segment: ${nineBoxLabel(emp)} · Talent segment: ${emp.talent_segment ?? "—"}
 Attrition risk score: ${emp.attrition_risk}/100 · Risk drivers: ${(emp.flight_risk_drivers ?? []).join(", ") || "none recorded"}
 Leadership readiness: ${emp.leadership_readiness ?? "—"}
 Manager feedback / HRBP notes: ${emp.hrbp_insights ?? "none recorded"}

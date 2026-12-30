@@ -750,12 +750,9 @@ th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}
 .bve .cell{cursor:pointer;border-radius:12px;border:1px solid var(--stroke);background:var(--glass-2);padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-height:78px}.bve .cell>b{font-family:var(--disp);font-size:22px}.bve .cell:hover{box-shadow:var(--glow)}.bve .gap{background:var(--a-bg)}.bve .sel{border:2px solid var(--brand)}.bve .dim{opacity:.55}.bve .fl2{color:var(--a);font-weight:700}
 .plan3{align-items:start}.pcol{display:flex;flex-direction:column;gap:2px}.pe{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:8px 10px;border-radius:10px;border:1px solid transparent;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.pe:hover{background:var(--glass-2)}.pe.on{background:var(--b-bg);border-color:var(--brand)}.pe.done b{text-decoration:line-through;opacity:.6}
 .dinp{height:32px;border-radius:9px;border:1px solid var(--stroke-2);background:var(--glass-2);padding:0 8px;font-size:12.5px;color:var(--ink)}
-.novac{cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 14px;border-radius:12px;margin-bottom:8px;background:#EDE8FB;color:#3B2A7E;border:1px solid #CFC3F2}.novac b{font-family:var(--disp)}.novac .n{font-size:20px}
-[data-theme="dark"] .novac,[data-theme="contrast"] .novac{background:#33285F;color:#EDE8FB;border-color:#6447C2}
 .pe:focus-visible,.rk-row:focus-visible,.mrow:focus-visible,.split button:focus-visible{outline:2px solid #C2357A;outline-offset:2px}
 @media (max-width:900px){.bve{grid-template-columns:90px repeat(3,minmax(0,1fr))}}
 .cxo .prisk{overflow:auto;min-height:0;flex:1;padding:2px 6px 2px 2px}.bve .cell>b .num{font-size:22px;color:var(--ink)}
-.novac{white-space:normal}
 .bve .cell{height:auto;max-height:none;overflow:visible}.cmp-h>span{white-space:nowrap}.cmp-h .sel{text-transform:none;letter-spacing:0;max-width:150px}
 .content{animation:none}.content.enter{animation:fadeUp .35s ease-out}body.ovd .drawer,body.ovd .scrim:not(.z2),body.ovm .modal,body.ovm .scrim.z2{animation:none}
 /* compact Compass pages: summary first, detail on click */
@@ -781,3 +778,37 @@ th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}
   .act .bt { flex: 1 1 100%; justify-content: flex-end; }
   .bve { grid-template-columns: 90px repeat(3, minmax(104px, 1fr)); overflow-x: auto; }
 }
+
+/* ================= the 13 changes ================= */
+/* Supernova: a soft blue glow; the curve and any flight-risk ring stay as they are */
+.pdot.nova,[data-theme="light"] .pdot.nova{box-shadow:inset 0 -3px 0 #9C8BEA,0 0 0 2px var(--bg),0 0 0 4px #2F8CFF,0 0 14px 5px rgba(47,140,255,.65)}
+.av.nova{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #2F8CFF,0 0 14px 5px rgba(47,140,255,.65)}
+.org .pdot.nova{margin:3px}.cchips .pdot.nova{margin:4px}
+.pdot.nova.sel,.pdot.sel{outline:2px solid var(--ink);outline-offset:5px}.pdot.sel:not(.nova){outline-offset:1px}
+@media (prefers-reduced-motion:no-preference){body:not(.motion-off) .pdot.nova::after,body:not(.motion-off) .av.nova::after{content:"";position:absolute;inset:-4px;border-radius:999px;box-shadow:0 0 18px 6px rgba(47,140,255,.6);animation:novaglow 2.6s ease-in-out infinite;pointer-events:none}}
+.pdot.nova,.av.nova{position:relative}
+@keyframes novaglow{0%,100%{opacity:.15}50%{opacity:1}}
+.legend .dotstar.nova,.keyrow .dotstar.nova{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin:0 6px 0 4px;box-shadow:inset 0 -3px 0 #7B68E0,0 0 0 2px #2F8CFF,0 0 8px 3px rgba(47,140,255,.6)}
+.nine .srule{display:block;font-size:10.5px;line-height:1.25;color:var(--muted);font-weight:500}
+.bveh{margin:0 0 4px;font-family:var(--disp);font-size:14px;font-weight:600}
+.tag.crit.sugg{background:transparent;box-shadow:inset 0 0 0 1px currentColor}[data-theme="dark"] .tag.crit.sugg,[data-theme="contrast"] .tag.crit.sugg{color:#FFB3B3}
+/* watch-outs */
+.wtabs{margin-bottom:8px}.wtabs .ptab{padding:6px 10px}
+.wgraph{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6px 14px;align-items:center}.wgraph.solo{grid-template-columns:1fr}
+.wnow{padding:8px 12px;border-radius:12px;background:var(--glass-2);border:1px solid var(--stroke)}.wnow-h{display:flex;gap:8px;align-items:baseline;font-size:12px;color:var(--muted)}.wnow-h b{font-family:var(--disp);font-size:13px;color:var(--ink)}
+.wnow button.pdot.more,.wnow .pdot.more{cursor:pointer}
+.wline{margin:8px 0 0;font-weight:600}.wline .lk{font-weight:700}.wrest .lk{font-size:inherit}.watchc .panel{margin-top:10px}
+/* actions under a flagged person */
+.ptbl tr.subr td{padding:0 10px 9px 0;border-top:0}.ptbl tr:has(+tr.subr) td{border-bottom:0;padding-bottom:5px}.ptbl tr.subr:hover{background:none}
+.racts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.actb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;color:var(--brand-ink);background:var(--b-bg);white-space:nowrap}
+.actb:hover{box-shadow:0 0 0 1px var(--brand)}.actb:focus-visible{outline:2px solid #F27BAE;outline-offset:1px}
+/* done, with undo */
+.act.isdone{background:var(--g-bg);border-radius:12px;padding-left:10px!important;padding-right:10px!important}.act.isdone .tx b{text-decoration:line-through;text-decoration-thickness:1px}
+/* interventions, actions, initiatives: one colour each, none of them a status colour */
+.pcard{--pc:#7B5BE0;border-top:3px solid var(--pc)}.pcard.pc-action{--pc:#2F7FE6}.pcard.pc-initiative{--pc:#C2357A}
+.pcard>.ch h3,.comp .pcard>.ch h3{font-size:17px;color:var(--pc)}
+[data-theme="dark"] .pcard,[data-theme="contrast"] .pcard{--pc:#C3AEFF}[data-theme="dark"] .pcard.pc-action,[data-theme="contrast"] .pcard.pc-action{--pc:#8FBAFF}[data-theme="dark"] .pcard.pc-initiative,[data-theme="contrast"] .pcard.pc-initiative{--pc:#FF9CCB}
+.pe .pt{display:block;font-size:13px;font-weight:400;line-height:1.35}.pe .s{color:var(--faint)}.pe.done .pt{text-decoration:line-through;opacity:.6}
+@media (max-width:760px){.wgraph{grid-template-columns:1fr}.wtabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.wtabs .ptab{flex:none}}
+[data-theme="dark"] .ptab.on,[data-theme="contrast"] .ptab.on{background:rgba(91,123,216,.32);color:var(--ink)}

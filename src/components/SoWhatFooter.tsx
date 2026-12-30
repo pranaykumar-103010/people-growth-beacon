@@ -3,6 +3,7 @@ import { Compass } from "lucide-react";
 import type { Employee } from "@/lib/types";
 import { tenureDays } from "@/lib/types";
 import { nameFromEmail } from "@/lib/scope";
+import { isHipo, readRules } from "@/lib/talent-rules";
 
 const REPLACEMENT_COST_PER_HEAD_LAKH = 7; // ~50% of loaded annual cost, ₹L
 
@@ -51,7 +52,7 @@ function build(employees: Employee[], page: string): Insight {
     mgrCounts.set(m, (mgrCounts.get(m) ?? 0) + 1);
   }
   const widest = Array.from(mgrCounts.entries()).sort((a, b) => b[1] - a[1])[0];
-  const hipoAtRisk = atRisk.filter((e) => e.potential_rating >= 3.5).length;
+  const hipoAtRisk = atRisk.filter((e) => isHipo(e)).length;
 
   return {
     observation: `${worst.sub} carries the highest flight-risk concentration in scope — ${worst.riskPct}% of its ${worst.list.length} people sit at risk score ≥ 60, with an average performance rating of ${worst.avgRating.toFixed(2)}.`,
@@ -59,11 +60,11 @@ function build(employees: Employee[], page: string): Insight {
       noPromo > 0 ? `${noPromo} people past 18 months with no recorded promotion` : null,
       widest && widest[1] >= 8 ? `${nameFromEmail(widest[0])} carries a span of ${widest[1]} direct reports` : null,
       stale1on1 > 0 ? `${stale1on1} on monthly or ad-hoc 1:1 cadence` : null,
-      hipoAtRisk > 0 ? `${hipoAtRisk} high-potential employees inside the risk pool` : null,
+      hipoAtRisk > 0 ? `${hipoAtRisk} HiPos (rated ${readRules().hipo} or above) inside the risk pool` : null,
     ].filter(Boolean).join(" · ") || "Risk is spread evenly; no single structural driver dominates.",
     impact: `Losing the ${atRisk.length} at-risk ${atRisk.length === 1 ? "person" : "people"} would cost an estimated ₹${(atRisk.length * REPLACEMENT_COST_PER_HEAD_LAKH).toFixed(0)}L in replacement and ramp, plus roadmap slippage in ${worst.sub}.`,
     action: [
-      hipoAtRisk > 0 ? "Run stay interviews with high-potential at-risk employees inside 2 weeks" : "Run pulse check-ins with the at-risk cohort",
+      hipoAtRisk > 0 ? "Run stay interviews with at-risk HiPos inside 2 weeks" : "Run pulse check-ins with the at-risk cohort",
       noPromo > 0 ? "trigger an off-cycle promotion / role-scope review" : "confirm career-path conversations are logged",
       widest && widest[1] >= 8 ? "layer the widest management span" : "hold cadence at fortnightly 1:1s",
     ].join(", ") + ".",

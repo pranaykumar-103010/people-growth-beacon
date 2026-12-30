@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RagBadge } from "@/components/Rag";
 import { exportEmployeesXlsx } from "@/lib/export";
+import { nineBoxLabel } from "@/lib/talent-rules";
 import { SoWhatFooter } from "@/components/SoWhatFooter";
 import { generateScopedInsight } from "@/lib/ai.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -241,7 +242,7 @@ function AttritionRadar() {
               <div className="grid grid-cols-4 gap-3 text-xs">
                 <div><div className="text-muted-foreground">Annual Rating</div><div className="font-medium text-sm">{e.annual_rating}/5</div></div>
                 <div><div className="text-muted-foreground">Potential</div><div className="font-medium text-sm">{e.potential_rating}/5</div></div>
-                <div><div className="text-muted-foreground">9-Box</div><div className="font-medium text-sm">{e.nine_box_quadrant}</div></div>
+                <div><div className="text-muted-foreground">9-Box</div><div className="font-medium text-sm">{nineBoxLabel(e)}</div></div>
                 <div><div className="text-muted-foreground">RAG</div><div className="font-medium text-sm capitalize">{e.rag_status}</div></div>
               </div>
             </CardContent>

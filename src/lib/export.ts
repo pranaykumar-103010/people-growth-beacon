@@ -1,5 +1,6 @@
 import * as XLSX from "xlsx";
 import type { Employee } from "@/lib/types";
+import { nineBoxLabel } from "@/lib/talent-rules";
 
 export function exportEmployeesXlsx(employees: Employee[], filenameStem = "talent-iq-export") {
   const rows = employees.map((e) => ({
@@ -15,7 +16,7 @@ export function exportEmployeesXlsx(employees: Employee[], filenameStem = "talen
     "Function Head": e.function_head_email ?? "",
     "Annual Rating": e.annual_rating,
     "Potential Rating": e.potential_rating,
-    "9-Box": e.nine_box_quadrant,
+    "9-Box": nineBoxLabel(e),
     "Attrition Risk": e.attrition_risk,
     "RAG Status": e.rag_status,
     Active: e.active ? "Yes" : "No",
