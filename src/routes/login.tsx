@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { Sparkles, ShieldCheck, AlertTriangle, Loader2 } from "lucide-react";
+import { MailCheck, Sparkles, ShieldCheck, AlertTriangle, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
+const MIN_PASSWORD = 8;
 const RESTRICTED = "This account can't open the dashboard. Sign in with your @fieldassist.com work account.";
 
 /** Microsoft sends people back here with the reason in the address when sign-in fails. */
@@ -37,17 +38,22 @@ function returnedError(): string | null {
   const detail = p.get("error_description") ?? q.get("error_description") ?? "";
   console.error("[login]", code, detail);
   if (/saving new user/i.test(detail)) return RESTRICTED; // the database refuses other addresses
+  if (/otp_expired/.test(p.get("error_code") ?? q.get("error_code") ?? "")) return "This confirmation link has expired or was already used. If you have confirmed your email, sign in below.";
   if (code === "access_denied") return "Microsoft sign-in was cancelled, or your IT team has not approved it yet.";
   return "Microsoft sign-in did not go through. Please try again.";
 }
 
 function LoginPage() {
-  const { user, email } = useAuth();
+  const { user, email, loading } = useAuth();
   const { restricted } = Route.useSearch();
   const [blocked, setBlocked] = useState<string | null>(restricted ? RESTRICTED : null);
   const [busy, setBusy] = useState(false);
   const [mail, setMail] = useState("");
   const [password, setPassword] = useState("");
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [name, setName] = useState("");
+  const [again, setAgain] = useState("");
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   useEffect(() => {
     const e = returnedError();
@@ -69,7 +75,48 @@ function LoginPage() {
     else supabase.auth.signOut().then(() => setBlocked(RESTRICTED));
   }, [user, email]);
 
-  // For the demo, until IT approves Microsoft sign-in. Accounts are created by hand in Supabase.
+  const show = (m: "in" | "up") => { setMode(m); setBlocked(null); setSentTo(null); setPassword(""); setAgain(""); };
+
+  // The email link proves the address is theirs: access follows the email, so an unproven one must never get in.
+  const signUp = async (e: FormEvent) => {
+    e.preventDefault();
+    const address = mail.trim().toLowerCase();
+    if (!name.trim()) { setBlocked("Enter your full name."); return; }
+    if (!isAllowedEmail(address)) { setBlocked("Use your @fieldassist.com work email."); return; }
+    if (password.length < MIN_PASSWORD) { setBlocked(`Use a password of at least ${MIN_PASSWORD} characters.`); return; }
+    if (password !== again) { setBlocked("The two passwords do not match."); return; }
+    setBusy(true);
+    setBlocked(null);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: address, password,
+        options: { data: { full_name: name.trim() }, emailRedirectTo: `${window.location.origin}/login` },
+      });
+      if (error) {
+        console.error("[login]", error.code, error.message);
+        setBlocked(/already registered/i.test(error.message) || error.code === "user_already_exists" ? "This email already has an account. Choose Sign in."
+          : error.code === "email_address_not_authorized" || /sending confirmation|not authorized/i.test(error.message) ? "Your account was not created, because the confirmation email could not be sent. Ask your dashboard admin to add you."
+          : error.code === "weak_password" ? "This password is too easy to guess. Use a longer one with letters, numbers and a symbol."
+          : error.code === "signup_disabled" ? "New sign-ups are switched off. Ask your dashboard admin to add you."
+          : error.status === 429 ? "Too many sign-ups just now. Wait an hour and try again."
+          : /saving new user/i.test(error.message) ? RESTRICTED
+          : "Sign-up did not go through. Please try again.");
+      } else if (data.session) {
+        return; // stay busy: the effect above opens the dashboard
+      } else if (data.user && !data.user.identities?.length) {
+        setBlocked("This email already has an account. Choose Sign in."); // how Supabase reports it, without an error
+      } else {
+        setSentTo(address);
+        setPassword("");
+        setAgain("");
+      }
+    } catch {
+      setBlocked("The sign-in service could not be reached. Check your connection and try again.");
+    }
+    setBusy(false);
+  };
+
+  // Until IT approves Microsoft sign-in.
   const signInWithPassword = async (e: FormEvent) => {
     e.preventDefault();
     if (!isAllowedEmail(mail.trim())) { setBlocked("Use your @fieldassist.com work email."); return; }
@@ -80,7 +127,7 @@ function LoginPage() {
       if (!error) return; // stay busy: the effect above opens the dashboard
       console.error("[login]", error.message);
       setBlocked(error.code === "invalid_credentials" || /invalid login/i.test(error.message) ? "The email or password is wrong."
-        : error.code === "email_not_confirmed" ? "This account is not confirmed yet. Confirm it in Supabase, then try again."
+        : error.code === "email_not_confirmed" ? "Your email is not confirmed yet. Open the link in the confirmation email, then sign in."
         : error.status === 429 ? "Too many attempts. Wait a few minutes and try again."
         : "Sign-in did not go through. Check your connection and try again.");
     } catch {
@@ -110,6 +157,12 @@ function LoginPage() {
     }
   };
 
+  // Already signed in on this browser: straight to the dashboard, without a flash of the form.
+  if (loading || (user && isAllowedEmail(email) && !busy)) {
+    return <div className="min-h-screen grid place-items-center bg-background"><Loader2 className="size-6 animate-spin text-muted-foreground" aria-label="Opening" /></div>;
+  }
+
+  const up = mode === "up";
   return (
     <div className="min-h-screen grid md:grid-cols-2 bg-background">
       <div className="hidden md:flex bg-sidebar text-sidebar-foreground p-12 flex-col justify-between">
@@ -135,10 +188,19 @@ function LoginPage() {
       <div className="flex items-center justify-center p-6 md:p-12">
         <div className="w-full max-w-sm space-y-6">
           <div>
-            <h2 className="font-display text-2xl">Sign in</h2>
+            <h2 className="font-display text-2xl">{up ? "Create your account" : "Sign in"}</h2>
             <p className="text-sm text-muted-foreground mt-1">
-              Use your @fieldassist.com work account.
+              {up ? "First time here? Use your @fieldassist.com work email." : "Use your @fieldassist.com work account."}
             </p>
+          </div>
+
+          <div role="group" aria-label="Sign in or sign up" className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+            {(["in", "up"] as const).map((m) => (
+              <button key={m} type="button" aria-pressed={mode === m} disabled={busy} onClick={() => show(m)}
+                className={`h-9 rounded-md text-sm font-medium transition-colors ${mode === m ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+                {m === "in" ? "Sign in" : "Sign up"}
+              </button>
+            ))}
           </div>
 
           {blocked && (
@@ -148,7 +210,22 @@ function LoginPage() {
             </div>
           )}
 
-          <form onSubmit={signInWithPassword} className="space-y-4" noValidate>
+          {sentTo ? (
+            <div role="status" className="space-y-4">
+              <div className="flex items-start gap-2 rounded-lg border border-border bg-muted p-3 text-sm">
+                <MailCheck className="size-4 mt-0.5 flex-shrink-0" />
+                <span>We sent a confirmation link to <b>{sentTo}</b>. Open it to finish. The dashboard then opens on its own. If it is not there, check your junk folder.</span>
+              </div>
+              <Button type="button" variant="outline" size="lg" className="w-full" onClick={() => show("in")}>Back to sign in</Button>
+            </div>
+          ) : (
+          <form onSubmit={up ? signUp : signInWithPassword} className="space-y-4" noValidate>
+            {up && (
+              <div className="space-y-2">
+                <Label htmlFor="name">Full name</Label>
+                <Input id="name" autoComplete="name" className="h-11" value={name} onChange={(e) => setName(e.target.value)} disabled={busy} />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="email">Work email</Label>
               <Input id="email" type="email" autoComplete="username" autoFocus placeholder="name@fieldassist.com" className="h-11"
@@ -156,14 +233,22 @@ function LoginPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" autoComplete="current-password" className="h-11"
+              <Input id="password" type="password" autoComplete={up ? "new-password" : "current-password"} className="h-11"
                 value={password} onChange={(e) => setPassword(e.target.value)} disabled={busy} />
+              {up && <p className="text-xs text-muted-foreground">At least {MIN_PASSWORD} characters</p>}
             </div>
-            <Button type="submit" disabled={busy || !mail.trim() || !password} size="lg" className="w-full gap-2">
+            {up && (
+              <div className="space-y-2">
+                <Label htmlFor="again">Confirm password</Label>
+                <Input id="again" type="password" autoComplete="new-password" className="h-11" value={again} onChange={(e) => setAgain(e.target.value)} disabled={busy} />
+              </div>
+            )}
+            <Button type="submit" disabled={busy || !mail.trim() || !password || (up && (!name.trim() || !again))} size="lg" className="w-full gap-2">
               {busy && <Loader2 className="size-4 animate-spin" />}
-              Sign in
+              {up ? "Create account" : "Sign in"}
             </Button>
           </form>
+          )}
 
           <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
 
