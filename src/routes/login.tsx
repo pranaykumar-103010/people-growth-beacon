@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Sparkles, ShieldCheck, AlertTriangle, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { isAllowedEmail } from "@/lib/types";
 import appCss from "../styles.css?url";
 
@@ -44,6 +46,8 @@ function LoginPage() {
   const { restricted } = Route.useSearch();
   const [blocked, setBlocked] = useState<string | null>(restricted ? RESTRICTED : null);
   const [busy, setBusy] = useState(false);
+  const [mail, setMail] = useState("");
+  const [password, setPassword] = useState("");
 
   useEffect(() => {
     const e = returnedError();
@@ -64,6 +68,26 @@ function LoginPage() {
     if (isAllowedEmail(email)) window.location.replace("/");
     else supabase.auth.signOut().then(() => setBlocked(RESTRICTED));
   }, [user, email]);
+
+  // For the demo, until IT approves Microsoft sign-in. Accounts are created by hand in Supabase.
+  const signInWithPassword = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!isAllowedEmail(mail.trim())) { setBlocked("Use your @fieldassist.com work email."); return; }
+    setBusy(true);
+    setBlocked(null);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: mail.trim().toLowerCase(), password });
+      if (!error) return; // stay busy: the effect above opens the dashboard
+      console.error("[login]", error.message);
+      setBlocked(error.code === "invalid_credentials" || /invalid login/i.test(error.message) ? "The email or password is wrong."
+        : error.code === "email_not_confirmed" ? "This account is not confirmed yet. Confirm it in Supabase, then try again."
+        : error.status === 429 ? "Too many attempts. Wait a few minutes and try again."
+        : "Sign-in did not go through. Check your connection and try again.");
+    } catch {
+      setBlocked("The sign-in service could not be reached. Check your connection and try again.");
+    }
+    setBusy(false);
+  };
 
   const signIn = async () => {
     setBusy(true);
@@ -124,12 +148,29 @@ function LoginPage() {
             </div>
           )}
 
-          <Button onClick={signIn} disabled={busy} size="lg" className="w-full gap-2">
-            {busy ? <Loader2 className="size-4 animate-spin" /> : (
-              <svg viewBox="0 0 21 21" className="size-4" aria-hidden>
-                <path fill="#f25022" d="M1 1h9v9H1z" /><path fill="#7fba00" d="M11 1h9v9h-9z" /><path fill="#00a4ef" d="M1 11h9v9H1z" /><path fill="#ffb900" d="M11 11h9v9h-9z" />
-              </svg>
-            )}
+          <form onSubmit={signInWithPassword} className="space-y-4" noValidate>
+            <div className="space-y-2">
+              <Label htmlFor="email">Work email</Label>
+              <Input id="email" type="email" autoComplete="username" autoFocus placeholder="name@fieldassist.com" className="h-11"
+                value={mail} onChange={(e) => setMail(e.target.value)} disabled={busy} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input id="password" type="password" autoComplete="current-password" className="h-11"
+                value={password} onChange={(e) => setPassword(e.target.value)} disabled={busy} />
+            </div>
+            <Button type="submit" disabled={busy || !mail.trim() || !password} size="lg" className="w-full gap-2">
+              {busy && <Loader2 className="size-4 animate-spin" />}
+              Sign in
+            </Button>
+          </form>
+
+          <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
+
+          <Button onClick={signIn} disabled={busy} variant="outline" size="lg" className="w-full gap-2">
+            <svg viewBox="0 0 21 21" className="size-4" aria-hidden>
+              <path fill="#f25022" d="M1 1h9v9H1z" /><path fill="#7fba00" d="M11 1h9v9h-9z" /><path fill="#00a4ef" d="M1 11h9v9H1z" /><path fill="#ffb900" d="M11 11h9v9h-9z" />
+            </svg>
             Sign in with Microsoft
           </Button>
 
